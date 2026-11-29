@@ -1,0 +1,2934 @@
+---
+/**
+ * Reklam açılış sayfası: sağlık (hekimler, diş hekimleri, klinikler). Google Ads reklamlarının iniş noktası.
+ * Tek amaç başvurudur: ücretsiz ön inceleme formu (#gorusme), hazır cümleli WhatsApp ve katalog indirme.
+ *
+ * - noindex,follow ve site haritasında yok: "doktorlar için web sitesi ve SEO" aramasının organik sayfası
+ *   /sektorler/saglik-ve-klinikler/ sayfasıdır; bu sayfa onunla aynı aramaya oynamaz.
+ * - Hekimlere reklam kampanyası önerilmez ve hizmet olarak sunulmaz. Tedavi iddiası, hasta yorumu, öncesi ve sonrası,
+ *   fiyat, sıra ya da sonuç sözü yazılmaz. Mevzuat cümleleri sağlık kataloğuyla aynıdır (onizleme/katalog-saglik).
+ * - Hekimler: Dr. Emre Apaydın, Uzm. Dr. Belda Yurtseven Tüner, Uzm. Dr. Ayşe Gül Aydın (fotoğraf ve söz izni marka
+ *   sahibinde, 29 Kasım 2026). Doç. Dr. Pınar Taşdemir bu sayfada anılmaz. İlk iki söz MUSTERI_YORUMLARI kaydından
+ *   kelimesi kelimesine gelir; üçüncüsü hekimin onayladığı, katalogda da kullanılan sözdür.
+ *   Fotoğraflar src/assets/lp-saglik/hekimler/<kimlik>.jpg dosyasından okunur; dosya yoksa hekimin logosu gösterilir.
+ *   Kaynak (29 Kasım 2026, marka sahibinin onayıyla): Emre Apaydın ve Belda Yurtseven Tüner portreleri hekimlerin kendi
+ *   sitelerinden, Ayşe Gül Aydın portresi daha önce hekimin sitesinden alınmış kopyadan.
+ * - Katalog: marka sahibinin kararıyla özgün sağlık kataloğu indirilir (içinde Doç. Dr. Pınar Taşdemir de geçer);
+ *   sayfanın kendi metninde ve görsellerinde anılmaz.
+ * - Sahnelerdeki arama, harita, site, Reels ve yapay zekâ örnekleri temsilidir; gerçek bir hekime ait değildir.
+ * - Başlığın ilk satırı reklam grubuna göre değişir: ?konu=seo | web | dis | klinik | ajans | harita | instagram
+ *   (yalnız aşağıdaki hazır ifadeler; adres çubuğundaki metin sayfaya yazılmaz).
+ * - Arama verisi: arastirma/saglik-acilis-sayfasi-anahtar-kelimeler-2026-11-29.md
+ * Korunan çapalar: #gorusme, #hizmetler, #hekimler, #kurallar, #katalog, #sss.
+ */
+import fs from 'node:fs';
+import type { ImageMetadata } from 'astro';
+import Temel from '../../layouts/Temel.astro';
+import TalepFormu from '../../components/TalepFormu.astro';
+import Gorsel from '../../components/Gorsel.astro';
+import Isaret from '../../components/Isaret.astro';
+import Ikon from '../../components/Ikon.astro';
+import Sss from '../../components/Sss.astro';
+import { MUSTERI_YORUMLARI } from '../../data/projeler';
+import { TELEFON_BAGLANTISI, TELEFON_YAZISI, whatsappMesaji } from '../../lib/iletisim';
+
+import klinik from '../../assets/lp-saglik/klinik.jpg';
+import muhur from '../../assets/lp-saglik/muhur.jpg';
+import katalogKapak from '../../assets/lp-saglik/katalog-kapak.jpg';
+import katalogKurallar from '../../assets/lp-saglik/katalog-kurallar.jpg';
+import katalogHizmet from '../../assets/lp-saglik/katalog-hizmet.jpg';
+
+const CAGRI = 'Ücretsiz ön inceleme isteyin';
+const WA_METNI = 'Merhaba, sitenizdeki sağlık sayfasından yazıyorum. Ücretsiz ön inceleme istiyorum.';
+const waAdresi = whatsappMesaji(WA_METNI);
+
+// Katalog: public/ altındaki dosya. Yoksa indirme bölümü çizilmez.
+const KATALOG_YOLU = '/katalog/satislari-artir-saglik-hizmet-katalogu-2026.pdf';
+const katalogDosyasi = new URL(`../../../public${KATALOG_YOLU}`, import.meta.url);
+const katalogVar = fs.existsSync(katalogDosyasi);
+const katalogBoyutu = katalogVar ? `${(fs.statSync(katalogDosyasi).size / 1_048_576).toFixed(1).replace('.', ',')} MB` : '';
+
+/** Başlığın ilk satırı: reklam grubunun aramasıyla aynı sözler. */
+const konular = [
+  { kimlik: 'genel', metin: 'Doktorlar için SEO ve dijital pazarlama' },
+  { kimlik: 'seo', metin: 'Doktorlar için SEO' },
+  { kimlik: 'web', metin: 'Doktorlar için web sitesi ve SEO' },
+  { kimlik: 'dis', metin: 'Diş hekimleri için SEO ve dijital pazarlama' },
+  { kimlik: 'klinik', metin: 'Klinikler için SEO ve dijital pazarlama' },
+  { kimlik: 'ajans', metin: 'Hekimlere ve kliniklere özel sağlık ajansı' },
+  { kimlik: 'harita', metin: 'Doktorlar için Google Haritalar ve SEO' },
+  { kimlik: 'instagram', metin: 'Doktorlar için Instagram ve sosyal medya yönetimi' },
+];
+
+/** Üst alandaki arama kutusunda sırayla yazılan hasta aramaları. */
+const aramalar = ['kardiyoloji uzmanı izmir', 'diş hekimi çankaya', 'kbb uzmanı ankara', 'dermatolog eskişehir', 'psikiyatrist bursa'];
+
+/** Temsili taslak: kurala aykırı bir tanıtım metni ve kırmızı kalem düzeltmeleri. */
+const taslak = [
+  { eski: 'Ankara’nın en iyi kardiyoloji doktoru', yeni: 'Kardiyoloji uzmanı, Ankara', kural: 'Üstünlük bildiren ifade yazılmaz.' },
+  { eski: 'Hastalarımız ne diyor? Yorumları okuyun', yeni: '', kural: 'Hasta yorumu ve teşekkür mesajı yayımlanmaz.' },
+  { eski: 'Bu aya özel muayenede indirim', yeni: '', kural: 'Ücret, indirim ve kampanya duyurusu yazılmaz.' },
+  { eski: 'Öncesi ve sonrası fotoğrafları', yeni: '', kural: 'Öncesi ve sonrası görseli kullanılmaz.' },
+  {
+    eski: 'Kesin sonuç, garantili tedavi',
+    yeni: 'Bu sayfa bilgilendirme amaçlıdır. Tanı ve tedavi için hekiminize başvurun.',
+    kural: 'Tedavi vaadi yerine bilgilendirme uyarısı konur.',
+  },
+];
+
+const dayanaklar = [
+  { ad: 'Sağlık Hizmetlerinde Tanıtım ve Bilgilendirme Faaliyetleri Hakkında Yönetmelik', kim: 'Sağlık Bakanlığı, 2025' },
+  { ad: 'Tıbbi Deontoloji Nizamnamesi', kim: '' },
+  { ad: 'Halka Açık Tanıtım ve Bilgilendirme Faaliyetlerine İlişkin Kılavuz', kim: 'Türk Tabipleri Birliği, 11 Temmuz 2025' },
+];
+
+/**
+ * Beş iş: solda nasıl çalıştığımız ve sözümüz, sağda temsili sahne ve o işi birlikte yürüttüğümüz hekim.
+ * Metinler sağlık kataloğuyla aynı çizgidedir. "kanit.tur": 'olcum' gerçek ve tarihli bir ölçümdür (OpenSEO,
+ * 29 Kasım 2026: canlı Google sonuçları üç okuma, Gemini tek okuma; site kontrolü tarayıcıyla); 'soz' hekimin kayıtlı sözüdür.
+ * Ölçüm cümlesi yalnız o gün görüleni söyler; sıra ya da sonuç sözü değildir.
+ */
+const duraklar = [
+  {
+    kimlik: 'harita',
+    ikon: 'map-pin',
+    baslik: 'Google Haritalar',
+    alt: 'İşletme profili optimizasyonu',
+    metin:
+      'Yakınındaki hasta önce haritaya bakar: adresinizi, saatinizi ve telefonunuzu oradan öğrenir, tek dokunuşla arar. Kapıya gelip kapalı bulan hasta geri dönmez.',
+    maddeler: [
+      'Profilinizi açar ya da devralırız; doğrulama adımlarında size eşlik ederiz.',
+      'Ad, adres, uzmanlık, çalışma saati ve tatil günlerini sitenizdeki bilgiyle aynı hâle getiririz.',
+      'Bina girişi ve bekleme salonu gibi fotoğrafları düzenleriz; hasta fotoğrafı kullanmayız.',
+      'Yorum toplamaz, yazdırmaz, satın almayız.',
+    ],
+    soz: 'Profili düzenli kontrol eder, değişen bilgiyi hemen güncelleriz.',
+    kanit: {
+      hekim: 'belda-yurtseven-tuner',
+      tur: 'olcum',
+      metin: 'Google’a “eskişehir dermatolog” yazıldığında harita kutusunda yer alıyor.',
+      not: '29 Kasım 2026 ölçümü; üç okumanın üçünde.',
+    },
+  },
+  {
+    kimlik: 'seo',
+    ikon: 'magnifying-glass',
+    baslik: 'Google arama optimizasyonu',
+    alt: 'Doktorlar için SEO',
+    metin:
+      'Hasta önce uzmanlık adını ve şehrini yazar, adınıza en son bakar. SEO, bu aramaların reklamsız sonuçlarında sitenizin doğru bilgiyle çıkması için yapılan çalışmadır.',
+    maddeler: [
+      'Hastaların yazdığı uzmanlık, şehir ve ilçe aramalarını ölçeriz.',
+      'Her uzmanlık alanınız için ayrı, anlaşılır bir sayfa planlar; teknik eksikleri öncelik sırasıyla gideririz.',
+      'Hastaların sorularına düzenli bilgilendirici yazılar hazırlar, onayınızla yayımlarız.',
+      'Adınızla çıkan eski ve yanlış bilgileri bulur, düzeltilmesi için yol gösteririz.',
+    ],
+    soz: 'Sıra garantisi vermeyiz. Hangi aramaları ölçtüğümüzü, neyi kurduğumuzu ve neyin değiştiğini her ay açıkça gösteririz.',
+    kanit: { hekim: 'emre-apaydin', tur: 'soz', metin: '', not: '' },
+  },
+  {
+    kimlik: 'yapay-zeka',
+    ikon: 'robot',
+    baslik: 'Yapay zekâ görünürlüğü',
+    alt: 'ChatGPT, Gemini ve Google’ın yapay zekâ yanıtları',
+    metin:
+      'Hastalar artık hekimi yapay zekâya da soruyor. Yanıtta adınız geçtiğinde uzmanlığınızın ve çalıştığınız yerin doğru söylenmesi için çalışırız.',
+    maddeler: [
+      'Hastaların yapay zekâya sorduğu soruları çıkarırız.',
+      'ChatGPT, Gemini ve Google’ın yapay zekâ yanıtlarında adınızın nasıl geçtiğine bakarız.',
+      'Yanıtın dayandığı sayfaları bulur, yanlış bilgiyi kaynağında düzeltiriz.',
+      'Sitenize, yapay zekânın kolayca okuyacağı açık ve kısa yanıtlar ekleriz.',
+    ],
+    soz: 'Yanıtlardaki durumunuzu her ay yeniden kontrol eder, bulduğumuzu raporda gösteririz.',
+    kanit: {
+      hekim: 'emre-apaydin',
+      tur: 'olcum',
+      metin:
+        'Gemini, “Ankara’da burun estetiği (rinoplasti) yapan kulak burun boğaz uzmanı önerir misin?” sorusunda adını anıyor ve kaynak olarak kendi sitesini gösteriyor.',
+      not: '29 Kasım 2026, tek okuma. Yapay zekâ yanıtları sorudan soruya değişebilir.',
+    },
+  },
+  {
+    kimlik: 'web',
+    ikon: 'device-mobile',
+    baslik: 'Hekime özel web sitesi',
+    alt: 'Kurulum ve yönetim',
+    metin:
+      'Uzmanlığınızı, muayene yerinizi ve randevu yolunuzu ilk ekranda söyleyen, telefonda hızlı açılan bir site kurarız. Kurduktan sonra bırakmayız: bakımını ve yeni sayfalarını da biz üstleniriz.',
+    maddeler: [
+      'Uzmanlık, unvan ve özgeçmiş sayfalarını kurallara uygun hazırlarız.',
+      'Telefon, WhatsApp ve randevu bağlantısını her sayfada aynı yere koyarız.',
+      'Yaşlı hastanın da rahat okuyacağı bir tasarım yapar, yayından önce telefonda deneriz.',
+      'Siteniz varsa önce ona bakarız; düzeltmek yeterliyse yenisini önermeyiz.',
+    ],
+    soz: 'Alan adı ve site sizin adınıza olur; yönetim erişimi her zaman sizde kalır.',
+    kanit: {
+      hekim: 'ayse-gul-aydin',
+      tur: 'olcum',
+      metin: 'Yenilenen sitesi yayında ve arama motorlarına açık.',
+      not: '29 Kasım 2026’da kontrol edildi.',
+    },
+  },
+  {
+    kimlik: 'instagram',
+    ikon: 'instagram-logo',
+    baslik: 'Instagram Reels ve hesap düzeni',
+    alt: 'Bilgilendirici kısa videolar',
+    metin:
+      'Hastalarınızın en çok sorduğu soruları kısa, bilgilendirici Reels videolarına çeviririz. Hesabınızı, sizi ziyaret eden hastanın aradığını bulacağı bir düzene getiririz.',
+    maddeler: [
+      'Haftada iki Reels videosu hazırlarız: konuyu on dakikada ya da bir sesli mesajla anlatırsınız; senaryoyu, kurguyu ve kapağı biz üstleniriz.',
+      'Profil yazınızı, öne çıkan başlıklarınızı ve iletişim bağlantılarınızı düzenleriz.',
+      'Hasta görüntüsü, hasta yorumu, öncesi ve sonrası ya da reklam yok; yalnız bilgilendirme.',
+    ],
+    soz: 'Onayınız olmadan hiçbir video paylaşılmaz.',
+    kanit: { hekim: 'ayse-gul-aydin', tur: 'soz', metin: '', not: '' },
+  },
+] as const;
+
+/**
+ * Fiyatlar: marka sahibinin 29 Kasım 2026'da bu sayfa için verdiği rakamlar. İlk not: Haritalar + Google + yapay zekâ
+ * 15 bin TL, Instagram eklenince +5 bin. Aynı gün düzeltti: "görünürlük 20 bin, instagram ve görünürlük 25 bin daha iyi,
+ * instagram için haftada 2 reels videosu yaz" ve "kdv dahil değil fiyatlara". Web sitesi başlangıç fiyatı önceki sağlık
+ * kataloğundaki rakamdır.
+ * Web sitesi fiyatını (25.000 TL + KDV'den başlar, tek seferlik) marka sahibi aynı gün teyit etti.
+ */
+const paketler = [
+  {
+    ad: 'Görünürlük',
+    kime: 'Google’da, haritada ve yapay zekâda düzenli görünmek isteyenler için.',
+    fiyat: '20.000',
+    ek: '',
+    kalemler: [
+      'Google Haritalar ve işletme profili yönetimi',
+      'Google araması için SEO çalışması',
+      'Sitenize düzenli bilgilendirici yazılar',
+      'Teknik site kontrolü ve düzeltmeler',
+      'Yapay zekâ yanıtlarının kontrolü ve düzeltmesi',
+      'Kurallara uygunluk kontrolü',
+      'Aylık rapor ve görüşme',
+    ],
+  },
+  {
+    ad: 'Görünürlük ve Instagram',
+    kime: 'Instagram’ı da bize bırakmak isteyenler için.',
+    fiyat: '25.000',
+    ek: 'Görünürlük paketine ek 5.000 TL',
+    kalemler: [
+      'Görünürlük paketindeki her şey',
+      'Haftada 2 Instagram Reels videosu',
+      'Senaryo, kurgu ve kapak hazırlığı',
+      'Hesap düzeni: profil yazısı, öne çıkanlar, bağlantılar',
+      'Her video yayından önce onayınıza gelir',
+    ],
+  },
+];
+const WEB_FIYATI = '25.000';
+
+/** Başka bir ajansla çalışan hekimlerden duyduğumuz şikâyetler ve bizde işin nasıl yürüdüğü. */
+const ajansDertleri = [
+  {
+    dert: 'Ne yapıldığını bilmiyor musunuz?',
+    cevap: 'Her ay sade bir rapor alırsınız: sizi kaç kişi gördü, kaç kişi aradı, biz ne yaptık, sırada ne var.',
+  },
+  {
+    dert: 'Siteniz ya da Google profiliniz ajansın adına mı?',
+    cevap: 'Alan adı, site ve Google İşletme Profili sizin adınıza açılır. Bize yalnız yönetici erişimi verirsiniz; dilediğiniz zaman kaldırırsınız.',
+  },
+  {
+    dert: 'Sizden habersiz paylaşım mı yapılıyor?',
+    cevap: 'Adınıza çıkan her metin ve video önce size gelir. “En iyi” gibi sözler, hasta yorumu ya da kampanya duyurusu yazmayız; onayınız olmadan hiçbir şey yayımlanmaz.',
+  },
+  {
+    dert: 'Aylar geçti, neyin değiştiğini göremiyor musunuz?',
+    cevap: 'Önce bugünkü durumu ölçeriz. Ücretsiz ön incelemede adınız arandığında ne çıktığını birlikte görür, sonraki aylarda aynı ölçümle karşılaştırırız.',
+  },
+];
+
+// ---- Hekimler ---------------------------------------------------------------------------------------
+const fotograflar = import.meta.glob<{ default: ImageMetadata }>('../../assets/lp-saglik/hekimler/*.jpg', { eager: true });
+const logolar = import.meta.glob<{ default: ImageMetadata }>('../../assets/logolar/*.png', { eager: true });
+const kayitliSoz = (kimlik: string) => {
+  const y = MUSTERI_YORUMLARI.find((x) => x.kimlik === kimlik);
+  if (!y) throw new Error(`Sağlık açılış sayfası: "${kimlik}" için kayıtlı söz yok.`);
+  return y.soz;
+};
+const hekimler = [
+  {
+    kimlik: 'emre-apaydin',
+    ad: 'Dr. Emre Apaydın',
+    brans: 'Kulak burun boğaz',
+    il: 'Ankara',
+    is: 'SEO ve yapay zekâ görünürlüğü',
+    soz: kayitliSoz('emre-apaydin'),
+    fotoAlt: 'Dr. Emre Apaydın, muayenehanesinde',
+  },
+  {
+    kimlik: 'belda-yurtseven-tuner',
+    ad: 'Uzm. Dr. Belda Yurtseven Tüner',
+    brans: 'Dermatoloji',
+    il: 'Eskişehir',
+    is: 'SEO ve yapay zekâ görünürlüğü',
+    soz: kayitliSoz('belda-yurtseven-tuner'),
+    fotoAlt: 'Uzm. Dr. Belda Yurtseven Tüner, beyaz önlüğüyle kliniğinde',
+  },
+  {
+    kimlik: 'ayse-gul-aydin',
+    ad: 'Uzm. Dr. Ayşe Gül Aydın',
+    brans: 'Psikiyatri',
+    il: 'Bursa',
+    is: 'Web sitesi, SEO ve Instagram',
+    // Hekimin onayladığı söz; sağlık kataloğundaki hâliyle (28 Kasım 2026).
+    soz: 'Web sitem, SEO ve Instagram tarafında birlikte çalışıyoruz. Her konuda çok hızlı ve etkili çözümler sundular; süreci baştan sona profesyonelce yürütüyorlar.',
+    fotoAlt: 'Uzm. Dr. Ayşe Gül Aydın, muayenehanesindeki masasında',
+  },
+].map((h) => ({
+  ...h,
+  foto: fotograflar[`../../assets/lp-saglik/hekimler/${h.kimlik}.jpg`]?.default,
+  logo: logolar[`../../assets/logolar/${h.kimlik}.png`]?.default,
+}));
+const formSozu = hekimler[0];
+const hekimBul = (kimlik: string) => hekimler.find((h) => h.kimlik === kimlik)!;
+
+const adimlar = [
+  { ad: 'Tanışma görüşmesi', metin: 'Yaklaşık 20 dakika. Uzmanlığınızı, çalıştığınız yeri ve beklentinizi dinleriz; telefonla ya da görüntülü.' },
+  { ad: 'Ücretsiz ön inceleme', metin: 'Adınız arandığında bugün ne çıktığını; haritada, sitenizde ve yapay zekâ yanıtlarında neyin eksik olduğunu sade bir dille gösteririz.' },
+  { ad: 'Plan ve yazılı teklif', metin: 'Hangi işten başlamanın doğru olduğunu yazılı olarak iletiriz. Karar sizindir.' },
+];
+
+const bakilanlar = [
+  { ad: 'Google’daki yeriniz', soru: 'Branş ve şehir aramalarında siteniz çıkıyor mu?' },
+  { ad: 'Haritadaki kaydınız', soru: 'Adresiniz, saatiniz ve telefonunuz doğru mu?' },
+  { ad: 'Yapay zekâ yanıtları', soru: 'Adınız ve uzmanlığınız doğru geçiyor mu?' },
+  { ad: 'Sitenizdeki eksikler', soru: 'Randevu yolu telefonda kaç dokunuşta bulunuyor?' },
+];
+
+const sorular = [
+  {
+    soru: 'Doktorlar reklam verebilir mi?',
+    cevap:
+      'Sağlıkta tanıtım kurallara bağlıdır ve meslek kuralları reklam niteliğindeki paylaşımlara izin vermez. Bu yüzden hekimler ve klinikler için reklam kampanyası kurmuyoruz; hastanın sizi Google’da, haritada ve yapay zekâ yanıtlarında doğru bilgiyle bulmasına odaklanıyoruz. Neyin bilgilendirme, neyin reklam sayıldığı konusunda bağlı olduğunuz odanın kuralları ve güncel mevzuat esastır.',
+  },
+  {
+    soru: 'Doktorlar için SEO çalışması neleri kapsar?',
+    cevap:
+      'Doktorlar için SEO, sitenizin arama motorunca okunabilmesini, uzmanlık sayfalarınızın düzenini ve hekim bilginizin site ile işletme profilinde aynı olmasını kapsar. Başlıklarda ve metinlerde yalnız uzmanlık alanınızla ilgili ifadeleri kullanırız; “en iyi” gibi üstünlük bildiren sözleri yazmayız. Sıralama için söz vermiyoruz.',
+  },
+  {
+    soru: 'Tıbbi yazıları ve Reels metinlerini kim hazırlıyor?',
+    cevap:
+      'Bilgi sizden gelir. Anlattıklarınızı sade bir yazıya ya da kısa bir videoya çevirir, düzenini biz kurarız. Hiçbir içerik, siz okuyup onaylamadan yayına girmez.',
+  },
+  {
+    soru: 'Instagram hesabımla da ilgileniyor musunuz?',
+    cevap:
+      'Evet. Hastalarınızın sorularından haftada iki bilgilendirici Reels videosu hazırlıyor, hesabınızın düzenini kuruyor ve her paylaşımı onayınızla yayımlıyoruz. Instagram’da reklam vermiyoruz; paylaşımlar bilgilendirme amaçlıdır.',
+  },
+  {
+    soru: 'Bu iş ne kadar vaktimi alır?',
+    cevap:
+      'Çok az. Kısa görüşmeler ve içerikler için on dakikalık bir anlatım ya da sesli mesaj yeterli. Gerisini biz yaparız, siz yalnız son onayı verirsiniz.',
+  },
+  {
+    soru: 'Zaten bir sitem var. Yenisi şart mı?',
+    cevap: 'Hayır. Önce mevcut sitenize bakarız. Düzeltmek yeterliyse yenisini önermeyiz; yeni site ancak gerçekten gerekiyorsa gündeme gelir.',
+  },
+  {
+    soru: 'Ön inceleme ücretli mi, aylık ücret ne kadar?',
+    cevap:
+      'Ön inceleme ücretsizdir ve sizi bir çalışmaya bağlamaz. Google Haritalar, SEO, düzenli bilgilendirici yazılar ve yapay zekâ görünürlüğünü kapsayan paket aylık 20.000 TL, haftada iki Instagram Reels videosu eklendiğinde aylık 25.000 TL’dir; fiyatlara KDV dahil değildir. Hiçbir pakette reklam yoktur; reklam bütçesi ayırmanız gerekmez.',
+  },
+  {
+    soru: 'Sonuç garantisi veriyor musunuz?',
+    cevap:
+      'Hayır. Sıralama, hasta sayısı ya da yapay zekâda anılma için söz vermiyoruz. Söz verdiğimiz şey ayrıntılı inceleme, kurallara uygun kurulum, düzenli çalışma ve açık rapordur.',
+  },
+  {
+    soru: 'Site ve hesaplar kimin adına olur?',
+    cevap:
+      'Alan adı, site ve Google İşletme Profili sizin adınıza açılır. Bize yalnız yönetici erişimi verirsiniz; dilediğiniz zaman kaldırabilirsiniz.',
+  },
+];
+---
+
+<Temel
+  baslik="Doktorlar için SEO ve Dijital Pazarlama | Satışları Artır"
+  aciklama="Doktorlar, diş hekimleri ve klinikler için SEO, Google Haritalar, web sitesi ve Instagram Reels. Sağlıkta tanıtım kurallarına uygun çalışıyor, hiçbir metni onayınız olmadan yayımlamıyoruz."
+  sayfaTuru="lp"
+  hizmet="seo"
+  indeksle={false}
+  sade
+  sadeBaglantilar={[
+    { etiket: 'Hizmetler', url: '#hizmetler' },
+    { etiket: 'Yorumlar', url: '#hekimler' },
+    { etiket: 'Fiyatlar', url: '#fiyatlar' },
+    { etiket: 'Sorular', url: '#sss' },
+  ]}
+  sadeCagri={{ etiket: 'Ücretsiz ön inceleme', url: '#gorusme' }}
+  whatsappMetni={WA_METNI}
+  cagri={{ etiket: CAGRI, url: '#gorusme' }}
+>
+  <!-- Üst alan: hekimin sorusu ve cevabı -->
+  <section class="sg-kapak koyu-zemin">
+    <div class="sarici sg-kapak__ic">
+      <div class="sg-kapak__metin">
+        {/* Reklam grubunun konusu başlık çizilmeden önce işaretlenir: yalnız izinli anahtarlar, metin adresten alınmaz. */}
+        <script is:inline>
+          (function () {
+            try {
+              var k = new URLSearchParams(location.search).get('konu');
+              if (['seo', 'web', 'dis', 'klinik', 'ajans', 'harita', 'instagram'].indexOf(k) > -1) document.documentElement.setAttribute('data-sg-konu', k);
+            } catch (e) {}
+          })();
+        </script>
+        <h1 class="sg-kapak__baslik">
+          <span class="sg-kapak__konu">
+            {konular.map((k) => <span data-konu={k.kimlik}>{k.metin}</span>)}
+          </span>
+          <span class="sg-kapak__ana">
+            “Hasta azaldı, reklam veremiyoruz. <Isaret tip="alt" gecikme={650}>Ne yapacağız?</Isaret>”
+          </span>
+        </h1>
+        <p class="sg-kapak__cevap">
+          <strong>Reklam vermeniz gerekmiyor.</strong>
+          Hastanız sizi Google’da, haritada ve yapay zekâda zaten arıyor. Biz, o aramalarda doğru bilgiyle karşısına çıkmanız
+          için çalışıyoruz: sağlıkta tanıtım kurallarına uygun, her adımı sizin onayınızla.
+        </p>
+        <div class="sg-kapak__dugmeler">
+          <a class="dugme" href="#gorusme" data-ana-cagri data-olay="cta_click" data-yer="lp-saglik-ust">
+            {CAGRI}
+            <Ikon ad="arrow-right" boyut={18} />
+          </a>
+          {
+            waAdresi && (
+              <a class="dugme sg-dugme-acik" href={waAdresi} target="_blank" rel="noopener" data-yer="lp-saglik-ust">
+                <Ikon ad="whatsapp-logo" boyut={20} />
+                WhatsApp’tan yazın
+              </a>
+            )
+          }
+        </div>
+        <nav class="sg-kapak__isler" aria-label="Ne yapıyoruz?">
+          <span class="sg-kapak__isler-ad">Ne yapıyoruz?</span>
+          <ul>
+            {
+              duraklar.map((d) => (
+                <li>
+                  <a href={`#hizmet-${d.kimlik}`}>
+                    <Ikon ad={d.ikon} boyut={16} />
+                    {d.baslik}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+
+      <p class="sg-arama" aria-hidden="true">
+        <span class="sg-arama__etiket">Hastanız şu an Google’a yazıyor</span>
+        <span class="sg-arama__kutu">
+          <Ikon ad="magnifying-glass" boyut={20} />
+          <span class="sg-arama__yazi" data-arama-yazi data-aramalar={JSON.stringify(aramalar)}>{aramalar[0]}</span>
+          <i class="sg-arama__imlec"></i>
+        </span>
+      </p>
+
+      <figure class="sg-kapak__gorsel">
+        <Gorsel
+          src={klinik}
+          alt="Kâğıttan, pencereleri ışıklı bir klinik; kapısının üstünde mavi bir kalp var. Çocuğunun elinden tutan bir ebeveyn ve bastonlu yaşlı biri, kırmızı kalem çizgisini izleyerek kapıya yürüyor."
+          sizes="(max-width: 55.99rem) 100vw, 32rem"
+          genislikler={[480, 720, 960, 1280, 1520]}
+          kalite={66}
+          oncelik
+        />
+      </figure>
+    </div>
+  </section>
+
+  <!-- Kurallar: kırmızı kalemle düzeltilen taslak -->
+  <section class="bolum sg-kural" id="kurallar">
+    <div class="sarici">
+      <div class="bolum-ust">
+        <h2 class="baslik-2">Reklam yasak, bilgilendirmek serbest. Aradaki çizgiyi biliyoruz.</h2>
+        <p class="giris">
+          Adınıza yayımlanan her metin sizi bağlar. Bu yüzden her metni kurallara göre hazırlıyor, yayından önce onayınıza
+          sunuyoruz: kurala uygun çalışırız, son sözü siz söylersiniz.
+        </p>
+      </div>
+
+      <div class="sg-kural__ic">
+        <article class="sg-taslak" data-sahne>
+          <header class="sg-taslak__ust">
+            <h3 class="baslik-4">Yayından önce kırmızı kalem</h3>
+            <span class="temsili">Temsili taslak</span>
+          </header>
+          <ol class="sg-taslak__satirlar">
+            {
+              taslak.map((t, i) => (
+                <li class="sg-taslak__satir" style={`--i:${i}`}>
+                  <p class="sg-taslak__metin">
+                    <del>{t.eski}</del>
+                    {t.yeni && <ins>{t.yeni}</ins>}
+                  </p>
+                  <p class="sg-taslak__not">{t.kural}</p>
+                </li>
+              ))
+            }
+          </ol>
+          <footer class="sg-taslak__onay">
+            <svg class="sg-taslak__tik" viewBox="0 0 44 36" aria-hidden="true" focusable="false">
+              <path d="M4 20 C9 23 13 28 16 32 C22 19 30 9 41 4" pathLength="1"></path>
+            </svg>
+            <p>
+              <strong>Son okuma ve onay sizde.</strong>
+              <span>Onaylamadığınız hiçbir metin, sayfa ya da video yayına girmez.</span>
+            </p>
+          </footer>
+        </article>
+
+        <div class="sg-kural__yan">
+          <figure class="sg-kural__gorsel" data-gir>
+            <Gorsel
+              src={muhur}
+              alt="Kâğıttan bir masada çizgili boş bir belge, üstünde havada duran ahşap saplı kırmızı mühür, yanında stetoskop ve dolma kalem"
+              sizes="(max-width: 55.99rem) 100vw, 30rem"
+              genislikler={[480, 720, 960, 1280, 1520]}
+              kalite={64}
+            />
+          </figure>
+          <div class="sg-dayanak">
+            <h3 class="baslik-4">Dayandığımız metinler</h3>
+            <ul>
+              {
+                dayanaklar.map((d) => (
+                  <li>
+                    {d.ad}
+                    {d.kim && <span>{d.kim}</span>}
+                  </li>
+                ))
+              }
+            </ul>
+            <p class="mikro">Bu sayfa hukuki görüş değildir. Bağlı olduğunuz odanın kuralları ve güncel mevzuat esastır.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hizmetler: solda ne yaptığımız, sağda sahne ve hekim -->
+  <section class="bolum bolum--beyaz sg-isler" id="hizmetler">
+    <div class="sarici">
+      <div class="bolum-ust">
+        <h2 class="baslik-2">Reklam yerine ne yapıyoruz?</h2>
+        <p class="giris">
+          Hastanın sizi aradığı beş yerde doğru bilgiyle görünmeniz için çalışıyoruz. Her birinde önce inceliyor,
+          bulduğumuza göre kuruyor, her ay düzenli olarak geliştiriyoruz.
+        </p>
+      </div>
+
+      <ol class="sg-isler__liste">
+        {
+          duraklar.map((d) => {
+            const h = hekimBul(d.kanit.hekim);
+            return (
+              <li class="sg-is" id={`hizmet-${d.kimlik}`}>
+                <div class="sg-is__metin">
+                  <p class="sg-is__ust">
+                    <span class="sg-is__ikon" aria-hidden="true">
+                      <Ikon ad={d.ikon} boyut={22} />
+                    </span>
+                    <span class="sg-is__alt">{d.alt}</span>
+                  </p>
+                  <h3 class="sg-is__baslik">{d.baslik}</h3>
+                  <p class="sg-is__aciklama">{d.metin}</p>
+                  <ul class="tikli sg-is__maddeler">
+                    {d.maddeler.map((m) => (
+                      <li>{m}</li>
+                    ))}
+                  </ul>
+                  <p class="sg-is__soz">
+                    <strong>Sözümüz</strong>
+                    {d.soz}
+                  </p>
+                </div>
+
+                <div class="sg-is__yan">
+                  <div class="sg-sahne" aria-hidden="true" data-sahne>
+
+                    {d.kimlik === 'seo' && (
+                      <div class="sg-sh sg-sh--seo">
+                        <p class="sg-sh__cubuk">
+                          <Ikon ad="magnifying-glass" boyut={16} />
+                          <span class="sg-yaz" style="--g:150;--harf:24">kardiyoloji uzmanı izmir</span>
+                        </p>
+                        <div class="sg-sonuc sg-sonuc--bos sg-gir" style="--g:900">
+                          <i style="width:34%" />
+                          <i style="width:78%" />
+                          <i style="width:92%" />
+                        </div>
+                        <div class="sg-sonuc sg-sonuc--siz sg-gir" style="--g:1100">
+                          <p class="sg-sonuc__adres">siteniz.com</p>
+                          <p class="sg-sonuc__baslik">Uzm. Dr. Adınız Soyadınız | Kardiyoloji Uzmanı, İzmir</p>
+                          <p class="sg-sonuc__ozet">
+                            <span class="sg-sil" style="--g:1900">Özel hastane, eski randevu numarası</span>
+                            <span class="sg-ekle sg-gir" style="--g:2500">Muayenehane: Alsancak, İzmir. Randevu için arayın.</span>
+                          </p>
+                        </div>
+                        <div class="sg-sonuc sg-sonuc--bos sg-gir" style="--g:1300">
+                          <i style="width:28%" />
+                          <i style="width:66%" />
+                          <i style="width:84%" />
+                        </div>
+                        <p class="sg-sh__etiket sg-gir" style="--g:3100">
+                          <Ikon ad="check" boyut={14} />
+                          Doğru sayfa, güncel bilgi
+                        </p>
+                      </div>
+                    )}
+                    {d.kimlik === 'harita' && (
+                      <div class="sg-sh sg-sh--harita">
+                        <div class="sg-harita">
+                          <span class="sg-harita__igne sg-dus" style="--g:350">
+                            <Ikon ad="map-pin" boyut={34} />
+                          </span>
+                          <span class="sg-harita__golge sg-gir" style="--g:700" />
+                        </div>
+                        <div class="sg-kayit sg-gir" style="--g:800">
+                          <p class="sg-kayit__ad">Adınız Soyadınız Muayenehanesi</p>
+                          <p class="sg-kayit__brans">Kardiyoloji uzmanı</p>
+                          <dl class="sg-kayit__bilgi">
+                            <div>
+                              <dt>Adres</dt>
+                              <dd>Alsancak, İzmir</dd>
+                            </div>
+                            <div>
+                              <dt>Cumartesi</dt>
+                              <dd>
+                                <span class="sg-sil" style="--g:1700">Açık</span>
+                                <span class="sg-ekle sg-gir" style="--g:2200">Kapalı</span>
+                              </dd>
+                            </div>
+                            <div>
+                              <dt>Hafta içi</dt>
+                              <dd>09.00 - 18.00</dd>
+                            </div>
+                          </dl>
+                          <p class="sg-kayit__dugmeler">
+                            <span>
+                              <Ikon ad="phone" boyut={14} />
+                              Ara
+                            </span>
+                            <span>
+                              <Ikon ad="map-pin" boyut={14} />
+                              Yol tarifi
+                            </span>
+                          </p>
+                        </div>
+                        <p class="sg-sh__etiket sg-gir" style="--g:2800">
+                          <Ikon ad="check" boyut={14} />
+                          Sitenizle aynı bilgi
+                        </p>
+                      </div>
+                    )}
+                    {d.kimlik === 'web' && (
+                      <div class="sg-sh sg-sh--web">
+                        <div class="sg-tel">
+                          <p class="sg-tel__adres sg-gir" style="--g:150">siteniz.com</p>
+                          <p class="sg-tel__ad sg-gir" style="--g:450">Uzm. Dr. Adınız Soyadınız</p>
+                          <p class="sg-tel__brans sg-gir" style="--g:650">Kardiyoloji uzmanı</p>
+                          <p class="sg-tel__yer sg-gir" style="--g:850">
+                            <Ikon ad="map-pin" boyut={13} />
+                            Alsancak, İzmir
+                          </p>
+                          <p class="sg-tel__randevu sg-gir" style="--g:1150">
+                            <Ikon ad="phone" boyut={14} />
+                            Randevu için arayın
+                          </p>
+                          <div class="sg-tel__satirlar sg-gir" style="--g:1450">
+                            <i style="width:88%" />
+                            <i style="width:96%" />
+                            <i style="width:62%" />
+                          </div>
+                        </div>
+                        <ul class="sg-web__notlar">
+                          <li class="sg-gir" style="--g:1700">Uzmanlık ilk satırda</li>
+                          <li class="sg-gir" style="--g:1950">Muayene yeri görünür</li>
+                          <li class="sg-gir" style="--g:2200">Randevu tek dokunuşta</li>
+                        </ul>
+                      </div>
+                    )}
+                    {d.kimlik === 'instagram' && (
+                      <div class="sg-sh sg-sh--reels">
+                        <div class="sg-reel">
+                          <p class="sg-reel__ust sg-gir" style="--g:200">Reels</p>
+                          <p class="sg-reel__baslik sg-gir" style="--g:500">İlk muayeneye gelirken yanınızda neler olmalı?</p>
+                          <p class="sg-reel__kim sg-gir" style="--g:800">Uzm. Dr. Adınız Soyadınız</p>
+                          <i class="sg-reel__ilerleme" />
+                        </div>
+                        <ol class="sg-reel__adimlar">
+                          <li class="sg-gir" style="--g:1000">
+                            <span>Siz</span>Konuyu anlatırsınız
+                          </li>
+                          <li class="sg-gir" style="--g:1500">
+                            <span>Biz</span>Senaryo, kurgu, kapak
+                          </li>
+                          <li class="sg-gir" style="--g:2000">
+                            <span>Siz</span>Onaylarsınız
+                          </li>
+                          <li class="sg-reel__son sg-gir" style="--g:2600">
+                            <Ikon ad="check" boyut={14} />
+                            Paylaşılır
+                          </li>
+                        </ol>
+                      </div>
+                    )}
+                    {d.kimlik === 'yapay-zeka' && (
+                      <div class="sg-sh sg-sh--yz">
+                        <p class="sg-yz__soru sg-gir" style="--g:200">İzmir’de kardiyoloji uzmanı önerir misin?</p>
+                        <div class="sg-yz__yanit sg-gir" style="--g:900">
+                          <div class="sg-yz__satirlar">
+                            <i style="width:92%" />
+                            <i style="width:70%" />
+                          </div>
+                          <p>
+                            Uzm. Dr. Adınız Soyadınız,
+                            <span class="sg-sil" style="--g:1900">Bornova’daki hastanede</span>
+                            <span class="sg-ekle sg-gir" style="--g:2500">Alsancak’taki muayenehanesinde</span>
+                            hasta kabul ediyor.
+                          </p>
+                          <p class="sg-yz__kaynak sg-gir" style="--g:3000">
+                            <Ikon ad="link-simple" boyut={13} />
+                            Kaynak: siteniz.com
+                          </p>
+                        </div>
+                        <p class="sg-sh__etiket sg-gir" style="--g:3400">
+                          <Ikon ad="check" boyut={14} />
+                          Yanlış bilgi kaynağında düzeltilir
+                        </p>
+                      </div>
+                    )}
+                    <span class="sg-sh__temsili">Temsili</span>
+                  </div>
+
+                  <figure class:list={['sg-kanit', !h.foto && 'sg-kanit--fotosuz']} data-gir>
+                    {h.foto ? (
+                      <div class="sg-kanit__foto">
+                        <Gorsel src={h.foto} alt={h.fotoAlt} sizes="6rem" genislikler={[120, 180, 240, 360]} kalite={70} />
+                      </div>
+                    ) : (
+                      h.logo && <img class="sg-kanit__logo" src={h.logo.src} width={h.logo.width} height={h.logo.height} alt="" loading="lazy" decoding="async" />
+                    )}
+                    <figcaption class="sg-kanit__kim">
+                      <strong>{h.ad}</strong>
+                      <span>
+                        {h.brans}, {h.il}
+                      </span>
+                    </figcaption>
+                    {d.kanit.tur === 'soz' ? (
+                      <blockquote class="sg-kanit__soz">
+                        <p>“{h.soz}”</p>
+                      </blockquote>
+                    ) : (
+                      <div class="sg-kanit__olcum">
+                        <p class="sg-kanit__sonuc">
+                          <span>Bugün</span>
+                          {d.kanit.metin}
+                        </p>
+                        <p class="mikro">{d.kanit.not}</p>
+                      </div>
+                    )}
+                  </figure>
+                </div>
+              </li>
+            );
+          })
+        }
+      </ol>
+
+      <p class="sg-isler__alt">
+        <a class="dugme dugme--murekkep" href="#gorusme" data-olay="cta_click" data-yer="lp-saglik-hizmetler">
+          Sizin için hangisinden başlanır? Birlikte bakalım
+          <Ikon ad="arrow-right" boyut={18} />
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <!-- Başka bir ajansla çalışanlar -->
+  <section class="bolum sg-ajans" id="ajans">
+    <div class="sarici">
+      <div class="bolum-ust">
+        <h2 class="baslik-2">Bir ajansla çalışıyorsunuz ama içiniz rahat değil mi?</h2>
+        <p class="giris">Hekimlerden en sık duyduğumuz dört şikâyet ve bizde işin nasıl yürüdüğü.</p>
+      </div>
+      <dl class="itiraz sg-ajans__liste">
+        {
+          ajansDertleri.map((a, i) => (
+            <div data-gir style={`--gecikme:${(i % 2) * 90}ms`}>
+              <dt>{a.dert}</dt>
+              <dd>
+                <p>{a.cevap}</p>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="sg-ajans__alt">
+        Sözleşmeniz sürüyor olsa da ön inceleme isteyebilirsiniz; bulgular sizde kalır.
+        <a class="ok-bag" href="#gorusme" data-olay="cta_click" data-yer="lp-saglik-ajans">
+          {CAGRI}
+          <Ikon ad="arrow-right" boyut={16} />
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <!-- Yorumlar: üç hekim -->
+  <section class="bolum bolum--acik sg-hekimler" id="hekimler">
+    <div class="sarici">
+      <div class="bolum-ust">
+        <h2 class="baslik-2">Birlikte çalıştığımız hekimler ne diyor?</h2>
+        <p class="giris">Sağlık, uzun süredir içinde çalıştığımız bir alan. Üç hekim, üç şehir, üç ayrı branş; çalışmamızı kendi sözleriyle anlatıyorlar.</p>
+      </div>
+      <ul class="sg-hekim-izgara">
+        {
+          hekimler.map((h, i) => (
+            <li class="sg-hekim" data-gir style={`--gecikme:${i * 110}ms`}>
+              <figure class="sg-hekim__kart">
+                <div class:list={['sg-hekim__foto', !h.foto && 'sg-hekim__foto--logo']}>
+                  {h.foto ? (
+                    <Gorsel src={h.foto} alt={h.fotoAlt} sizes="(max-width: 47.99rem) 92vw, (max-width: 61.99rem) 46vw, 27rem" genislikler={[360, 540, 720, 960, 1120]} kalite={68} />
+                  ) : (
+                    h.logo && <img src={h.logo.src} width={h.logo.width} height={h.logo.height} alt={`${h.ad} logosu`} loading="lazy" decoding="async" />
+                  )}
+                </div>
+                <blockquote class="sg-hekim__soz">
+                  <p>{h.soz}</p>
+                </blockquote>
+                <figcaption class="sg-hekim__kim">
+                  <strong>{h.ad}</strong>
+                  <span>
+                    {h.brans}, {h.il}
+                  </span>
+                  <span class="sg-hekim__is">{h.is}</span>
+                </figcaption>
+              </figure>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mikro sg-hekimler__not">Sözler, hekimlerin çalışmamız hakkındaki kendi ifadeleridir; hasta yorumu değildir.</p>
+    </div>
+  </section>
+
+  <!-- Fiyatlar -->
+  <section class="bolum sg-fiyat" id="fiyatlar">
+    <div class="sarici">
+      <div class="bolum-ust">
+        <h2 class="baslik-2">Fiyatlarımız açık.</h2>
+        <p class="giris">Ne ödeyeceğinizi görüşmeden önce bilin. Hiçbir pakette reklam yok; reklam bütçesi ayırmanız gerekmez.</p>
+      </div>
+
+      <div class="sg-paketler">
+        {
+          paketler.map((p, i) => (
+            <article class:list={['sg-paket', i === 1 && 'sg-paket--koyu koyu-zemin']} data-gir style={`--gecikme:${i * 110}ms`}>
+              <h3 class="sg-paket__ad">{p.ad}</h3>
+              <p class="sg-paket__kime">{p.kime}</p>
+              <p class="sg-paket__fiyat">
+                <span class="sg-paket__tutar rakam">{p.fiyat}</span>
+                <span class="sg-paket__birim">TL + KDV / ay</span>
+              </p>
+              <p class="sg-paket__ek">{p.ek}</p>
+              <ul class="tikli sg-paket__kalemler">
+                {p.kalemler.map((k) => (
+                  <li>{k}</li>
+                ))}
+              </ul>
+              <a class:list={['dugme dugme--tam', i === 1 ? 'sg-dugme-beyaz' : 'dugme--murekkep']} href="#gorusme" data-olay="cta_click" data-yer={`lp-saglik-fiyat-${i + 1}`}>
+                {CAGRI}
+                <Ikon ad="arrow-right" boyut={18} />
+              </a>
+            </article>
+          ))
+        }
+      </div>
+
+      <article class="sg-web" data-gir>
+        <div>
+          <h3 class="sg-paket__ad">Hekime özel web sitesi</h3>
+          <p class="sg-web__metin">
+            Siteniz yoksa ya da yenilenmesi gerekiyorsa ayrı bir proje olarak kurarız; iki paketle birlikte yürütülebilir.
+            Siteniz varsa önce ona bakar, düzeltmek yeterliyse yenisini önermeyiz.
+          </p>
+        </div>
+        <p class="sg-web__fiyat">
+          <span class="sg-paket__tutar rakam">{WEB_FIYATI}</span>
+          <span class="sg-paket__birim">TL + KDV’den başlar, tek seferlik</span>
+        </p>
+      </article>
+
+      <p class="mikro sg-fiyat__not">
+        Fiyatlara KDV dahil değildir. Ön inceleme ücretsizdir ve sizi bir çalışmaya bağlamaz; size uygun paketi incelemenin
+        bulgularıyla birlikte yazılı olarak iletiriz.
+      </p>
+    </div>
+  </section>
+
+  <!-- Ücretsiz ön inceleme -->
+  <section class="bolum bolum--beyaz sg-on" id="on-inceleme">
+    <div class="sarici sg-on__ic">
+      <div class="sg-on__metin">
+        <h2 class="baslik-2">Önce görün, sonra karar verin.</h2>
+        <p class="giris">
+          Ücretsiz ön incelemede adınız, uzmanlığınız ve şehriniz arandığında bugün ne çıktığına birlikte bakarız. Çalışıp
+          çalışmamaya ondan sonra karar verirsiniz.
+        </p>
+        <ol class="adimlar sg-on__adimlar">
+          {
+            adimlar.map((a) => (
+              <li>
+                <h3>{a.ad}</h3>
+                <p>{a.metin}</p>
+              </li>
+            ))
+          }
+        </ol>
+        <a class="dugme" href="#gorusme" data-olay="cta_click" data-yer="lp-saglik-on-inceleme">
+          {CAGRI}
+          <Ikon ad="arrow-right" boyut={18} />
+        </a>
+      </div>
+
+      <article class="sg-fis" data-sahne aria-label="Ön incelemede baktığımız dört yer">
+        <header class="sg-fis__ust">
+          <p class="sg-fis__baslik">Ücretsiz ön inceleme</p>
+          <p class="sg-fis__kim">Uzm. Dr. Adınız Soyadınız</p>
+        </header>
+        <ul class="sg-fis__liste">
+          {
+            bakilanlar.map((b, i) => (
+              <li style={`--i:${i}`}>
+                <svg class="sg-fis__kutu" viewBox="0 0 30 30" aria-hidden="true" focusable="false">
+                  <rect x="3" y="5" width="20" height="20" rx="2"></rect>
+                  <path d="M7 15 C10 17 12 20 14 23 C17 15 21 9 28 3" pathLength="1"></path>
+                </svg>
+                <p>
+                  <strong>{b.ad}</strong>
+                  <span>{b.soru}</span>
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+        <footer class="sg-fis__alt">
+          <span class="temsili">Örnek düzen</span>
+          <span>Bulguları görüşmede birlikte okuruz.</span>
+        </footer>
+      </article>
+    </div>
+  </section>
+
+  <!-- Başvuru: form ve WhatsApp -->
+  <section class="bolum bolum--acik sg-basvuru">
+    <div class="sarici sg-basvuru__ic">
+      <div class="sg-basvuru__metin">
+        <h2 class="baslik-1">Siz hastalarınızla ilgilenin. Dijital tarafı <Isaret tip="alt">biz yönetelim.</Isaret></h2>
+        <p class="giris">Formu doldurun ya da WhatsApp’tan yazın; seçtiğiniz yoldan size dönelim. Ön inceleme ücretsizdir ve sizi bir çalışmaya bağlamaz.</p>
+        <div class="sg-basvuru__yollar">
+          {
+            waAdresi && (
+              <a class="dugme dugme--murekkep" href={waAdresi} target="_blank" rel="noopener" data-yer="lp-saglik-basvuru">
+                <Ikon ad="whatsapp-logo" boyut={20} />
+                WhatsApp’tan yazın
+              </a>
+            )
+          }
+          {
+            TELEFON_BAGLANTISI && (
+              <a class="sg-basvuru__tel" href={TELEFON_BAGLANTISI} data-yer="lp-saglik-basvuru">
+                <Ikon ad="phone" boyut={18} />
+                {TELEFON_YAZISI}
+              </a>
+            )
+          }
+        </div>
+        <figure class="sg-basvuru__soz">
+          <blockquote>
+            <p>“{formSozu.soz}”</p>
+          </blockquote>
+          <figcaption>
+            <strong>{formSozu.ad}</strong>, {formSozu.brans}, {formSozu.il}
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="sg-basvuru__form" id="gorusme">
+        <TalepFormu
+          konum="lp-saglik"
+          kanal="seo"
+          kanalGizli
+          cagri={CAGRI}
+          kimlik="lp-saglik"
+          isletmeEtiketi="Muayenehaneniz ya da kliniğiniz"
+          isletmeOrnek="Örn. Kardiyoloji, İzmir"
+          mesajEtiketi="Eklemek istediğiniz bir not var mı?"
+        >
+          <Fragment slot="baslik">
+            <h2 class="baslik-3">Ücretsiz ön inceleme isteyin</h2>
+            <p class="kucuk ikincil">Adınızı ve çalıştığınız yeri yazın; görüşmeden önce adınız arandığında ne çıktığına bakalım.</p>
+          </Fragment>
+        </TalepFormu>
+      </div>
+    </div>
+  </section>
+
+  <!-- Katalog -->
+  {
+    katalogVar && (
+      <section class="sg-katalog koyu-zemin" id="katalog">
+        <div class="sarici sg-katalog__ic">
+          <div class="sg-katalog__metin">
+            <h2 class="baslik-2">Kararınızı sonraya bıraktıysanız kataloğu alın.</h2>
+            <p class="giris">
+              Ne yaptığımızı, nasıl çalıştığımızı ve sağlıkta tanıtım kurallarını 16 sayfada anlattık. Form doldurmanız
+              gerekmez; indirin, vaktiniz olduğunda okuyun.
+            </p>
+            <a class="dugme sg-dugme-beyaz" href={KATALOG_YOLU} download data-olay="catalog_download" data-yer="lp-saglik-katalog" data-katalog>
+              <Ikon ad="download-simple" boyut={20} />
+              Sağlık hizmet kataloğunu indirin
+            </a>
+            <p class="mikro sg-katalog__kunye">PDF, 16 sayfa{katalogBoyutu && `, ${katalogBoyutu}`}</p>
+            <p class="sg-katalog__sonra" data-katalog-sonra hidden>
+              İndirme başladı. Okurken aklınıza takılan olursa
+              {waAdresi ? (
+                <a href={waAdresi} target="_blank" rel="noopener" data-yer="lp-saglik-katalog">
+                  WhatsApp’tan yazabilirsiniz
+                </a>
+              ) : (
+                <a href="#gorusme">bize yazabilirsiniz</a>
+              )}
+              .
+            </p>
+          </div>
+          <a class="sg-katalog__sayfalar" href={KATALOG_YOLU} download tabindex="-1" aria-hidden="true" data-olay="catalog_download" data-yer="lp-saglik-katalog-gorsel" data-katalog data-sahne>
+            <span class="sg-katalog__sayfa sg-katalog__sayfa--arka">
+              <Gorsel src={katalogHizmet} alt="" sizes="(max-width: 55.99rem) 44vw, 17rem" genislikler={[280, 420, 560, 840]} kalite={70} />
+            </span>
+            <span class="sg-katalog__sayfa sg-katalog__sayfa--orta">
+              <Gorsel src={katalogKurallar} alt="" sizes="(max-width: 55.99rem) 44vw, 17rem" genislikler={[280, 420, 560, 840]} kalite={70} />
+            </span>
+            <span class="sg-katalog__sayfa sg-katalog__sayfa--on">
+              <Gorsel src={katalogKapak} alt="" sizes="(max-width: 55.99rem) 50vw, 19rem" genislikler={[320, 480, 640, 960]} kalite={72} />
+            </span>
+          </a>
+        </div>
+      </section>
+    )
+  }
+
+  <Sss
+    baslik="Hekimlerin en çok sorduğu sorular"
+    giris="Reklam kuralları, içerik, süre ve ücret hakkında ilk görüşmelerde duyduğumuz sorular."
+    sorular={sorular}
+    bag={{ etiket: 'Sorunuz burada yoksa bize yazın', url: '#gorusme' }}
+  />
+</Temel>
+
+<script>
+  import '../../scripts/lp-saglik.ts';
+</script>
+
+<style is:global>
+  /* ==========================================================================
+     Sağlık açılış sayfası. Bütün sınıflar "sg-" ile başlar; başka sayfayı etkilemez.
+     Hareketler: taban hâl her zaman bitmiş hâldir; canlandırma yalnız [data-oyna] ile ve hareket azaltma kapalıyken oynar.
+     ========================================================================== */
+  body:has(.sg-kapak) {
+    --sg-gok: #14337f;
+    --sg-gok-alt: #1b4098;
+    --sg-acik: #a9bfff;
+    --sg-kirmizi-acik: #ff7d8f;
+    --sg-hizli: cubic-bezier(0.23, 1, 0.32, 1);
+    --bolum: clamp(3.25rem, 7.4vw, 7.25rem);
+  }
+
+  /* ---- Üst alan ------------------------------------------------------------ */
+  .sg-kapak {
+    position: relative;
+    background: linear-gradient(180deg, var(--sg-gok) 0%, var(--sg-gok-alt) 100%);
+    color: var(--beyaz);
+    overflow: clip;
+  }
+  .sg-kapak__ic {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: 'metin gorsel';
+    column-gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+    padding-block: clamp(2rem, 4.4vw, 4rem);
+  }
+  .sg-kapak__metin {
+    grid-area: metin;
+    display: grid;
+    justify-items: start;
+    min-width: 0;
+  }
+  .sg-kapak__baslik {
+    display: grid;
+    gap: clamp(0.7rem, 1.3vw, 1.1rem);
+  }
+  .sg-kapak__konu {
+    font-size: clamp(1.02rem, 0.93rem + 0.46vw, 1.3rem);
+    font-weight: 620;
+    font-stretch: 96%;
+    line-height: 1.25;
+    letter-spacing: 0;
+    color: var(--sg-acik);
+  }
+  .sg-kapak__konu [data-konu] {
+    display: none;
+  }
+  html:not([data-sg-konu]) .sg-kapak__konu [data-konu='genel'],
+  html[data-sg-konu='seo'] .sg-kapak__konu [data-konu='seo'],
+  html[data-sg-konu='web'] .sg-kapak__konu [data-konu='web'],
+  html[data-sg-konu='dis'] .sg-kapak__konu [data-konu='dis'],
+  html[data-sg-konu='klinik'] .sg-kapak__konu [data-konu='klinik'],
+  html[data-sg-konu='ajans'] .sg-kapak__konu [data-konu='ajans'],
+  html[data-sg-konu='harita'] .sg-kapak__konu [data-konu='harita'],
+  html[data-sg-konu='instagram'] .sg-kapak__konu [data-konu='instagram'] {
+    display: inline;
+  }
+  .sg-kapak__ana {
+    font-size: clamp(2.3rem, 1.05rem + 4.4vw, 4.6rem);
+    font-weight: 740;
+    font-stretch: 82%;
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    max-width: 11.2em;
+  }
+  .sg-kapak .isaret {
+    white-space: nowrap;
+  }
+  .sg-kapak .isaret__cizim path {
+    stroke: var(--sg-kirmizi-acik);
+    stroke-width: max(2.5px, 0.045em);
+  }
+  .sg-kapak__cevap {
+    max-width: 35em;
+    margin-block-start: clamp(1.15rem, 2vw, 1.7rem);
+    font-size: var(--b-giris);
+    line-height: 1.46;
+    color: rgb(255 255 255 / 0.86);
+  }
+  .sg-kapak__cevap strong {
+    display: block;
+    margin-block-end: 0.3em;
+    font-family: var(--yazi-baslik);
+    font-size: 1.24em;
+    font-weight: 680;
+    font-stretch: 90%;
+    letter-spacing: -0.016em;
+    line-height: 1.15;
+    color: var(--beyaz);
+  }
+  .sg-kapak__dugmeler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem 1rem;
+    margin-block-start: clamp(1.4rem, 2.4vw, 2rem);
+  }
+  /* Koyu zeminde ikinci düğme: beyaz çizgili, üzerine gelince beyaza dolar. */
+  .sg-dugme-acik {
+    --dz: transparent;
+    --dz-uzeri: var(--beyaz);
+    --dy: var(--beyaz);
+    --kalk: 3px;
+    border-color: rgb(255 255 255 / 0.55);
+    box-shadow: none;
+  }
+  .sg-dugme-acik::after {
+    content: none;
+  }
+  .sg-dugme-acik:active {
+    color: var(--murekkep);
+  }
+  @media (hover: hover) {
+    .sg-dugme-acik:hover {
+      color: var(--murekkep);
+      border-color: var(--beyaz);
+      box-shadow: var(--kalk) var(--kalk) 0 rgb(5 10 28 / 0.55);
+      transform: translate(-1px, -1px);
+    }
+  }
+  .sg-dugme-beyaz {
+    --dz: var(--beyaz);
+    --dz-uzeri: var(--mavi-acik);
+    --dy: var(--murekkep);
+  }
+  /* Ne yapıyoruz: beş işe inen bağlantılar. */
+  .sg-kapak__isler {
+    display: grid;
+    gap: 0.6rem;
+    width: 100%;
+    margin-block-start: clamp(1.5rem, 2.6vw, 2.2rem);
+    padding-block-start: clamp(1rem, 1.8vw, 1.3rem);
+    border-block-start: 1px solid rgb(255 255 255 / 0.22);
+  }
+  .sg-kapak__isler-ad {
+    font-family: var(--yazi-baslik);
+    font-size: var(--b-mikro);
+    font-weight: 620;
+    letter-spacing: 0.012em;
+    color: rgb(255 255 255 / 0.78);
+  }
+  .sg-kapak__isler ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sg-kapak__isler a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    padding-inline: 0.8rem 0.9rem;
+    border: 1px solid rgb(255 255 255 / 0.34);
+    border-radius: var(--kose);
+    color: var(--beyaz);
+    font-family: var(--yazi-baslik);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-stretch: 96%;
+    line-height: 1.15;
+    text-decoration: none;
+    transition:
+      background-color 160ms,
+      border-color 160ms;
+  }
+  .sg-kapak__isler a svg {
+    flex: none;
+    color: var(--sg-acik);
+  }
+  .sg-kapak__isler a:active {
+    background: rgb(255 255 255 / 0.16);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sg-kapak__isler a:hover {
+      background: rgb(255 255 255 / 0.12);
+      border-color: rgb(255 255 255 / 0.72);
+    }
+  }
+
+  /* Arama kutusu: hastanın yazdığı arama. Görselin gökyüzünde durur. */
+  .sg-arama {
+    grid-area: gorsel;
+    align-self: start;
+    justify-self: start;
+    z-index: 2;
+    display: grid;
+    gap: 0.5rem;
+    margin: clamp(1.4rem, 2.6vw, 2.4rem) 0 0 clamp(-3.25rem, -3.4vw, -1.5rem);
+  }
+  .sg-arama__etiket {
+    font-family: var(--yazi-baslik);
+    font-size: var(--b-mikro);
+    font-weight: 620;
+    letter-spacing: 0.012em;
+    color: rgb(255 255 255 / 0.92);
+    padding-inline-start: 0.15rem;
+  }
+  .sg-arama__kutu {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: min(19.5rem, 78vw);
+    height: 3.25rem;
+    padding-inline: 0.95rem 1.1rem;
+    background: var(--beyaz);
+    border: 1.5px solid var(--murekkep);
+    border-radius: var(--kose);
+    box-shadow: 0.35rem 0.35rem 0 rgb(5 10 28 / 0.5);
+    color: var(--murekkep);
+    font-family: var(--yazi-baslik);
+    font-size: 1.125rem;
+    font-weight: 560;
+    font-stretch: 94%;
+    letter-spacing: -0.006em;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .sg-arama__kutu svg {
+    flex: none;
+    color: var(--mavi);
+  }
+  .sg-arama__imlec {
+    flex: none;
+    width: 2px;
+    height: 1.25em;
+    margin-inline-start: -0.45rem;
+    background: var(--kirmizi);
+  }
+
+  .sg-kapak__gorsel {
+    grid-area: gorsel;
+    justify-self: end;
+    position: relative;
+    width: 100%;
+    max-width: 32rem;
+    aspect-ratio: 5 / 6.6;
+    max-height: clamp(27rem, calc(100svh - var(--ust-bant) - 6.5rem), 44rem);
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--kose);
+    box-shadow:
+      0 0 0 1.5px rgb(255 255 255 / 0.16),
+      0.6rem 0.6rem 0 rgb(5 10 28 / 0.42);
+  }
+  .sg-kapak__gorsel picture,
+  .sg-kapak__gorsel img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .sg-kapak__gorsel img {
+    object-fit: cover;
+    object-position: 50% 100%;
+  }
+
+  @media (max-width: 55.99rem) {
+    .sg-kapak__ic {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'metin' 'gorsel';
+      row-gap: 0;
+      padding-block: 1.5rem 0;
+    }
+    .sg-kapak__dugmeler {
+      display: grid;
+      width: 100%;
+    }
+    .sg-arama {
+      margin: 3.4rem 0 0;
+      gap: 0.4rem;
+    }
+    .sg-arama__kutu {
+      height: 2.9rem;
+      font-size: 1.0625rem;
+      box-shadow: 0.28rem 0.28rem 0 rgb(5 10 28 / 0.5);
+    }
+    /* Dar ekranda görsel çerçevesiz, kenardan kenara: gökyüzü üstteki zemine karışır. */
+    .sg-kapak__gorsel {
+      justify-self: stretch;
+      width: auto;
+      max-width: none;
+      max-height: none;
+      aspect-ratio: 4 / 4.7;
+      margin: 0.75rem calc(var(--kenar) * -1) 0;
+      border-radius: 0;
+      box-shadow: none;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 26%);
+      mask-image: linear-gradient(180deg, transparent 0, #000 26%);
+    }
+  }
+
+  /* ---- Kurallar ---------------------------------------------------------------- */
+  .sg-kural__ic {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: start;
+  }
+  .sg-taslak {
+    background: var(--beyaz);
+    border: 1.5px solid var(--murekkep);
+    border-radius: var(--kose);
+    box-shadow: 0.45rem 0.45rem 0 var(--mavi-acik);
+    padding: clamp(1.15rem, 2.4vw, 2rem);
+  }
+  .sg-taslak__ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem 1.5rem;
+    padding-block-end: 0.9rem;
+    border-block-end: 1px solid var(--cizgi-koyu);
+  }
+  .sg-taslak__satir {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
+    column-gap: clamp(1rem, 2.4vw, 2rem);
+    row-gap: 0.4rem;
+    align-items: start;
+    padding-block: clamp(0.85rem, 1.5vw, 1.15rem);
+    border-block-end: 1px solid var(--cizgi);
+  }
+  .sg-taslak__metin {
+    display: grid;
+    gap: 0.35rem;
+    justify-items: start;
+    font-family: var(--yazi-baslik);
+    font-size: clamp(1.08rem, 1rem + 0.42vw, 1.32rem);
+    font-weight: 600;
+    font-stretch: 92%;
+    letter-spacing: -0.012em;
+    line-height: 1.22;
+  }
+  .sg-taslak del {
+    color: var(--ikincil);
+    text-decoration: none;
+    background: linear-gradient(var(--kirmizi), var(--kirmizi)) no-repeat 0 56% / 100% 2.5px;
+    padding-inline: 0.12em;
+    margin-inline: -0.12em;
+  }
+  .sg-taslak ins {
+    color: var(--murekkep);
+    text-decoration: none;
+  }
+  .sg-taslak__not {
+    position: relative;
+    padding-inline-start: 1.1rem;
+    font-size: var(--b-kucuk);
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--kirmizi-koyu);
+  }
+  .sg-taslak__not::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.3em;
+    bottom: 0.3em;
+    width: 2.5px;
+    border-radius: 2px;
+    background: var(--kirmizi);
+  }
+  .sg-taslak__onay {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-block-start: clamp(1rem, 1.8vw, 1.4rem);
+  }
+  .sg-taslak__tik {
+    flex: none;
+    width: 2.6rem;
+    height: auto;
+    overflow: visible;
+  }
+  .sg-taslak__tik path {
+    fill: none;
+    stroke: var(--kirmizi);
+    stroke-width: 3.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: url(#kalem-dokusu);
+  }
+  .sg-taslak__onay p {
+    display: grid;
+    gap: 0.1rem;
+  }
+  .sg-taslak__onay strong {
+    font-family: var(--yazi-baslik);
+    font-size: 1.125rem;
+    font-weight: 660;
+    font-stretch: 93%;
+    letter-spacing: -0.01em;
+  }
+  .sg-taslak__onay span {
+    font-size: var(--b-kucuk);
+    color: var(--murekkep-2);
+  }
+  .sg-kural__yan {
+    display: grid;
+    gap: clamp(1.1rem, 2vw, 1.6rem);
+  }
+  .sg-kural__gorsel {
+    overflow: hidden;
+    border-radius: var(--kose);
+    aspect-ratio: 4 / 3.5;
+  }
+  .sg-kural__gorsel picture,
+  .sg-kural__gorsel img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .sg-kural__gorsel img {
+    object-fit: cover;
+    object-position: 50% 42%;
+  }
+  .sg-dayanak {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .sg-dayanak ul {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sg-dayanak li {
+    position: relative;
+    padding-inline-start: 1.1rem;
+    font-size: var(--b-kucuk);
+    line-height: 1.4;
+    color: var(--murekkep);
+  }
+  .sg-dayanak li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.58em;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--mavi);
+  }
+  .sg-dayanak li span {
+    display: block;
+    color: var(--ikincil);
+  }
+  .sg-dayanak .mikro {
+    color: var(--ikincil);
+  }
+  @media (max-width: 55.99rem) {
+    .sg-kural__ic {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sg-kural__yan {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sg-kural__gorsel {
+      aspect-ratio: 16 / 10;
+    }
+  }
+  @media (max-width: 43.99rem) {
+    .sg-taslak__satir {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ---- İşler: solda ne yaptığımız, sağda sahne ve hekim ---------------------------- */
+  .sg-isler__liste {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sg-is {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(1.5rem, 4.5vw, 4.5rem);
+    align-items: start;
+    scroll-margin-top: calc(var(--ust-bant) + 1.25rem);
+  }
+  .sg-is + .sg-is {
+    margin-block-start: clamp(2.5rem, 5vw, 4.5rem);
+    padding-block-start: clamp(2.5rem, 5vw, 4.5rem);
+    border-block-start: 1px solid var(--cizgi);
+  }
+  .sg-is__metin {
+    display: grid;
+    gap: 0.95rem;
+    justify-items: start;
+    min-width: 0;
+  }
+  .sg-is__ust {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .sg-is__ikon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--murekkep);
+    color: var(--beyaz);
+  }
+  .sg-is__alt {
+    font-family: var(--yazi-baslik);
+    font-size: var(--b-kucuk);
+    font-weight: 620;
+    line-height: 1.25;
+    color: var(--mavi-koyu);
+  }
+  .sg-is__baslik {
+    font-size: clamp(1.8rem, 1.35rem + 1.8vw, 2.7rem);
+    font-weight: 700;
+    font-stretch: 86%;
+    line-height: 1.02;
+    letter-spacing: -0.024em;
+  }
+  .sg-is__aciklama {
+    max-width: 34em;
+    color: var(--murekkep-2);
+  }
+  .sg-is__maddeler {
+    gap: 0.7rem;
+    margin-block-start: 0.2rem;
+  }
+  .sg-is__soz {
+    display: grid;
+    gap: 0.15rem;
+    width: 100%;
+    margin-block-start: 0.3rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--kose);
+    background: var(--mavi-acik);
+    line-height: 1.42;
+    color: var(--murekkep);
+  }
+  .sg-is__soz strong {
+    font-family: var(--yazi-baslik);
+    font-size: var(--b-mikro);
+    font-weight: 650;
+    letter-spacing: 0.012em;
+    color: var(--mavi-koyu);
+  }
+  .sg-is__yan {
+    display: grid;
+    gap: clamp(0.9rem, 1.6vw, 1.25rem);
+    min-width: 0;
+  }
+  .sg-sahne {
+    position: relative;
+    container-type: inline-size;
+    padding-inline-end: 0.45rem;
+  }
+  .sg-isler__alt {
+    margin-block-start: clamp(2.25rem, 4vw, 3.25rem);
+  }
+
+  /* Kanıt: o işi birlikte yürüttüğümüz hekim, şehri ve bugünkü durum ya da kendi sözü. */
+  .sg-kanit {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'foto kim' 'govde govde';
+    align-items: center;
+    column-gap: 1rem;
+    row-gap: 0.85rem;
+    margin: 0 0.45rem 0 0;
+    padding: clamp(1rem, 1.8vw, 1.3rem);
+    background: var(--kagit);
+    border-radius: var(--kose);
+    box-shadow: inset 3px 0 0 var(--kirmizi);
+  }
+  .sg-kanit--fotosuz {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'foto' 'kim' 'govde';
+    row-gap: 0.6rem;
+  }
+  .sg-kanit__foto {
+    grid-area: foto;
+    width: 5.25rem;
+    height: 5.25rem;
+    overflow: hidden;
+    border-radius: var(--kose);
+    background: var(--murekkep);
+  }
+  .sg-kanit__foto picture,
+  .sg-kanit__foto img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .sg-kanit__foto img {
+    object-fit: cover;
+    object-position: 50% 16%;
+  }
+  .sg-kanit__logo {
+    grid-area: foto;
+    justify-self: start;
+    width: auto;
+    height: 1.7rem;
+    opacity: 0.9;
+  }
+  .sg-kanit__kim {
+    grid-area: kim;
+    display: grid;
+    gap: 0.1rem;
+    font-size: var(--b-kucuk);
+    line-height: 1.35;
+    color: var(--murekkep-2);
+  }
+  .sg-kanit__kim strong {
+    font-family: var(--yazi-baslik);
+    font-size: 1.14rem;
+    font-weight: 670;
+    font-stretch: 92%;
+    letter-spacing: -0.012em;
+    line-height: 1.2;
+    color: var(--murekkep);
+  }
+  .sg-kanit__soz,
+  .sg-kanit__olcum {
+    grid-area: govde;
+    margin: 0;
+  }
+  .sg-kanit__soz p {
+    font-size: clamp(1.02rem, 0.99rem + 0.16vw, 1.1rem);
+    line-height: 1.5;
+    color: var(--murekkep);
+  }
+  .sg-kanit__olcum {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .sg-kanit__sonuc {
+    font-family: var(--yazi-baslik);
+    font-size: clamp(1.08rem, 1.02rem + 0.3vw, 1.24rem);
+    font-weight: 620;
+    font-stretch: 93%;
+    letter-spacing: -0.01em;
+    line-height: 1.28;
+    color: var(--murekkep);
+  }
+  .sg-kanit__sonuc span {
+    display: inline-block;
+    margin-inline-end: 0.5em;
+    padding: 0.3em 0.55em 0.34em;
+    border-radius: 2px;
+    background: var(--murekkep);
+    color: var(--beyaz);
+    font-size: 0.72em;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    vertical-align: 0.12em;
+  }
+  .sg-kanit__olcum .mikro {
+    color: var(--ikincil);
+  }
+  @media (max-width: 55.99rem) {
+    .sg-is {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+    .sg-isler__alt .dugme {
+      width: 100%;
+    }
+  }
+
+  /* ---- Başka bir ajansla çalışanlar ------------------------------------------------- */
+  .sg-ajans__liste > div {
+    background: var(--beyaz);
+    box-shadow: inset 0 3px 0 var(--murekkep);
+  }
+  .sg-ajans__alt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1.5rem;
+    margin-block-start: clamp(1.4rem, 2.6vw, 2rem);
+    color: var(--murekkep-2);
+  }
+  .sg-ajans__alt .ok-bag {
+    min-height: 2.75rem;
+    align-items: center;
+  }
+
+  /* ---- Sahneler (temsili arayüzler) ---------------------------------------------- */
+  .sg-sh {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.75em;
+    padding: 1.15em 1.15em 2.6em;
+    background: var(--kagit);
+    border: 1.5px solid var(--murekkep);
+    border-radius: var(--kose);
+    box-shadow: 0.45rem 0.45rem 0 var(--mavi-acik);
+    font-size: clamp(0.78rem, 3.25cqw, 1.05rem);
+    line-height: 1.35;
+    color: var(--murekkep);
+    overflow: hidden;
+  }
+  .sg-sh p,
+  .sg-sh dl,
+  .sg-sh dd,
+  .sg-sh ul,
+  .sg-sh ol {
+    margin: 0;
+  }
+  .sg-sh ul,
+  .sg-sh ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sg-sh i {
+    display: block;
+    height: 0.55em;
+    border-radius: 2px;
+    background: rgb(16 28 57 / 0.12);
+  }
+  .sg-sh__temsili {
+    position: absolute;
+    inset: auto 1.35rem 0.75rem auto;
+    font-family: var(--yazi-baslik);
+    font-size: 0.6875rem;
+    font-weight: 620;
+    letter-spacing: 0.02em;
+    color: var(--ikincil);
+  }
+  .sg-sh__cubuk {
+    display: flex;
+    align-items: center;
+    gap: 0.55em;
+    height: 2.6em;
+    padding-inline: 0.85em;
+    background: var(--beyaz);
+    border: 1.5px solid var(--murekkep);
+    border-radius: 999px;
+    font-family: var(--yazi-baslik);
+    font-weight: 560;
+    font-stretch: 94%;
+  }
+  .sg-sh__cubuk svg {
+    flex: none;
+    color: var(--mavi);
+  }
+  .sg-sh__etiket {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.42em 0.7em 0.46em;
+    border-radius: 2px;
+    background: var(--murekkep);
+    color: var(--beyaz);
+    font-family: var(--yazi-baslik);
+    font-size: 0.86em;
+    font-weight: 640;
+    line-height: 1;
+  }
+  .sg-sil {
+    color: var(--ikincil);
+    background: linear-gradient(var(--kirmizi), var(--kirmizi)) no-repeat 0 56% / 100% 2px;
+  }
+  .sg-ekle {
+    font-weight: 650;
+    color: var(--mavi-koyu);
+  }
+  .sg-yaz {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  /* Arama sonucu */
+  .sg-sonuc {
+    display: grid;
+    gap: 0.5em;
+    padding: 0.85em 0.95em;
+    border-radius: var(--kose);
+  }
+  .sg-sonuc--bos {
+    opacity: 0.7;
+  }
+  .sg-sonuc--bos i:first-child {
+    height: 0.45em;
+  }
+  .sg-sonuc--bos i:nth-child(2) {
+    height: 0.8em;
+    background: rgb(23 61 166 / 0.2);
+  }
+  .sg-sonuc--siz {
+    gap: 0.25em;
+    background: var(--beyaz);
+    box-shadow:
+      0 0 0 1.5px var(--murekkep),
+      0.3rem 0.3rem 0 rgb(23 61 166 / 0.18);
+  }
+  .sg-sonuc__adres {
+    font-size: 0.82em;
+    color: var(--ikincil);
+  }
+  .sg-sonuc__baslik {
+    font-family: var(--yazi-baslik);
+    font-size: 1.12em;
+    font-weight: 650;
+    font-stretch: 92%;
+    letter-spacing: -0.012em;
+    line-height: 1.18;
+    color: var(--mavi);
+  }
+  .sg-sonuc__ozet {
+    display: grid;
+    gap: 0.15em;
+    justify-items: start;
+    font-size: 0.94em;
+  }
+
+  /* Harita */
+  .sg-sh--harita {
+    padding: 0;
+    gap: 0;
+    background: var(--beyaz);
+  }
+  .sg-harita {
+    position: relative;
+    height: 11.5em;
+    background:
+      linear-gradient(118deg, transparent 46%, var(--beyaz) 46%, var(--beyaz) 50.5%, transparent 50.5%),
+      linear-gradient(28deg, transparent 58%, var(--beyaz) 58%, var(--beyaz) 61.5%, transparent 61.5%),
+      linear-gradient(90deg, transparent 22%, var(--beyaz) 22%, var(--beyaz) 24.6%, transparent 24.6%, transparent 76%, var(--beyaz) 76%, var(--beyaz) 78.4%, transparent 78.4%),
+      linear-gradient(0deg, transparent 30%, var(--beyaz) 30%, var(--beyaz) 34%, transparent 34%),
+      #d8e2f6;
+    border-block-end: 1.5px solid var(--murekkep);
+  }
+  .sg-harita__igne {
+    position: absolute;
+    left: 50%;
+    top: 22%;
+    margin-inline-start: -1.1em;
+    color: var(--kirmizi);
+  }
+  .sg-harita__igne svg {
+    width: 2.6em;
+    height: 2.6em;
+    filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.7));
+  }
+  .sg-harita__golge {
+    position: absolute;
+    left: 50%;
+    top: calc(22% + 2.5em);
+    width: 1.3em;
+    height: 0.36em;
+    margin-inline-start: -0.45em;
+    border-radius: 50%;
+    background: rgb(16 28 57 / 0.28);
+  }
+  .sg-kayit {
+    display: grid;
+    gap: 0.5em;
+    padding: 1em 1.15em 1.15em;
+  }
+  .sg-kayit__ad {
+    font-family: var(--yazi-baslik);
+    font-size: 1.16em;
+    font-weight: 670;
+    font-stretch: 92%;
+    letter-spacing: -0.012em;
+    line-height: 1.15;
+  }
+  .sg-kayit__brans {
+    margin-block-start: -0.3em;
+    font-size: 0.92em;
+    color: var(--ikincil);
+  }
+  .sg-kayit__bilgi {
+    display: grid;
+    gap: 0;
+    border-block: 1px solid var(--cizgi);
+  }
+  .sg-kayit__bilgi div {
+    display: grid;
+    grid-template-columns: 6.2em minmax(0, 1fr);
+    gap: 0.6em;
+    padding-block: 0.42em;
+  }
+  .sg-kayit__bilgi div + div {
+    border-block-start: 1px solid var(--cizgi);
+  }
+  .sg-kayit__bilgi dt {
+    color: var(--ikincil);
+  }
+  .sg-kayit__bilgi dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    font-weight: 600;
+  }
+  .sg-kayit__dugmeler {
+    display: flex;
+    gap: 0.5em;
+  }
+  .sg-kayit__dugmeler span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    height: 2.2em;
+    padding-inline: 0.85em;
+    border: 1.5px solid var(--murekkep);
+    border-radius: 999px;
+    font-family: var(--yazi-baslik);
+    font-size: 0.9em;
+    font-weight: 620;
+  }
+  .sg-kayit__dugmeler span:first-child {
+    background: var(--murekkep);
+    color: var(--beyaz);
+  }
+  .sg-sh--harita .sg-sh__etiket {
+    margin: 0 1.15em 2.6em;
+  }
+
+  /* Web sitesi: telefon ekranı */
+  .sg-sh--web,
+  .sg-sh--reels {
+    grid-template-columns: minmax(0, 13.5em) minmax(0, 1fr);
+    align-items: center;
+    align-content: center;
+    column-gap: 1.3em;
+  }
+  .sg-tel,
+  .sg-reel {
+    display: grid;
+    align-content: start;
+    gap: 0.55em;
+    min-height: 19.5em;
+    padding: 1em 0.9em;
+    background: var(--beyaz);
+    border: 1.5px solid var(--murekkep);
+    border-radius: 1.3em;
+    box-shadow: 0.3rem 0.3rem 0 rgb(23 61 166 / 0.18);
+  }
+  .sg-tel__adres {
+    justify-self: center;
+    padding: 0.25em 0.9em;
+    margin-block-end: 0.5em;
+    border-radius: 999px;
+    background: var(--kagit);
+    font-size: 0.78em;
+    color: var(--ikincil);
+  }
+  .sg-tel__ad {
+    font-family: var(--yazi-baslik);
+    font-size: 1.22em;
+    font-weight: 700;
+    font-stretch: 88%;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+  }
+  .sg-tel__brans {
+    font-weight: 650;
+    color: var(--mavi);
+  }
+  .sg-tel__yer {
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+    font-size: 0.9em;
+    color: var(--murekkep-2);
+  }
+  .sg-tel__randevu {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45em;
+    height: 2.7em;
+    margin-block: 0.45em 0.35em;
+    border-radius: var(--kose);
+    background: var(--kirmizi);
+    color: var(--beyaz);
+    font-family: var(--yazi-baslik);
+    font-size: 0.94em;
+    font-weight: 640;
+    box-shadow: 0.2em 0.2em 0 var(--murekkep);
+  }
+  .sg-tel__satirlar {
+    display: grid;
+    gap: 0.55em;
+    margin-block-start: 0.4em;
+  }
+  .sg-web__notlar,
+  .sg-reel__adimlar {
+    display: grid;
+    gap: 0.75em;
+  }
+  .sg-web__notlar li {
+    position: relative;
+    padding-inline-start: 1.55em;
+    font-family: var(--yazi-baslik);
+    font-weight: 630;
+    font-stretch: 94%;
+    line-height: 1.2;
+  }
+  .sg-web__notlar li::before {
+    content: '';
+    position: absolute;
+    left: 0.1em;
+    top: 0.22em;
+    width: 0.8em;
+    height: 0.42em;
+    border-left: 2.5px solid var(--kirmizi);
+    border-bottom: 2.5px solid var(--kirmizi);
+    transform: rotate(-48deg);
+    transform-origin: left bottom;
+  }
+
+  /* Reels */
+  .sg-reel {
+    position: relative;
+    align-content: end;
+    gap: 0.5em;
+    background: linear-gradient(170deg, var(--sg-gok, #14337f), #1f4bb0);
+    color: var(--beyaz);
+    overflow: hidden;
+  }
+  .sg-reel__ust {
+    position: absolute;
+    inset: 1em auto auto 0.9em;
+    padding: 0.28em 0.6em 0.32em;
+    border-radius: 2px;
+    background: var(--beyaz);
+    color: var(--murekkep);
+    font-family: var(--yazi-baslik);
+    font-size: 0.74em;
+    font-weight: 660;
+    line-height: 1;
+  }
+  .sg-reel__baslik {
+    font-family: var(--yazi-baslik);
+    font-size: 1.36em;
+    font-weight: 720;
+    font-stretch: 86%;
+    letter-spacing: -0.022em;
+    line-height: 1.04;
+  }
+  .sg-reel__kim {
+    font-size: 0.84em;
+    color: rgb(255 255 255 / 0.82);
+  }
+  .sg-sh .sg-reel__ilerleme {
+    height: 3px;
+    margin-block-start: 0.5em;
+    background: var(--beyaz);
+    transform-origin: left;
+  }
+  .sg-reel__adimlar li {
+    display: grid;
+    gap: 0.1em;
+    font-family: var(--yazi-baslik);
+    font-weight: 630;
+    font-stretch: 94%;
+    line-height: 1.2;
+  }
+  .sg-reel__adimlar span {
+    font-size: 0.74em;
+    font-weight: 660;
+    letter-spacing: 0.02em;
+    color: var(--mavi);
+  }
+  .sg-reel__adimlar .sg-reel__son {
+    justify-self: start;
+    display: inline-flex;
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.42em 0.7em 0.46em;
+    border-radius: 2px;
+    background: var(--murekkep);
+    color: var(--beyaz);
+    font-size: 0.86em;
+    line-height: 1;
+  }
+
+  /* Yapay zekâ yanıtı */
+  .sg-yz__soru {
+    justify-self: end;
+    max-width: 82%;
+    padding: 0.7em 0.95em;
+    border-radius: 1em 1em 0.2em 1em;
+    background: var(--murekkep);
+    color: var(--beyaz);
+    font-weight: 600;
+  }
+  .sg-yz__yanit {
+    justify-self: start;
+    display: grid;
+    gap: 0.7em;
+    max-width: 92%;
+    padding: 0.95em 1.05em;
+    border-radius: 1em 1em 1em 0.2em;
+    background: var(--beyaz);
+    box-shadow: 0 0 0 1.5px var(--murekkep);
+  }
+  .sg-yz__satirlar {
+    display: grid;
+    gap: 0.5em;
+  }
+  .sg-yz__kaynak {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.3em 0.65em;
+    border-radius: 999px;
+    background: var(--mavi-acik);
+    color: var(--mavi-koyu);
+    font-size: 0.84em;
+    font-weight: 620;
+  }
+
+  /* ---- Hekimler ------------------------------------------------------------------ */
+  .sg-hekim-izgara {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto 1fr auto;
+    gap: clamp(0.9rem, 1.8vw, 1.6rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sg-hekim,
+  .sg-hekim__kart {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+  }
+  .sg-hekim__kart {
+    margin: 0;
+    row-gap: 0;
+    background: var(--beyaz);
+    border: 1.5px solid var(--murekkep);
+    border-radius: var(--kose);
+    box-shadow: 0.4rem 0.4rem 0 var(--mavi-acik);
+    overflow: hidden;
+  }
+  .sg-hekim__foto {
+    aspect-ratio: 4 / 4.4;
+    overflow: hidden;
+    background: var(--murekkep);
+  }
+  .sg-hekim__foto picture,
+  .sg-hekim__foto img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .sg-hekim__foto img {
+    object-fit: cover;
+    object-position: 50% 22%;
+  }
+  .sg-hekim__foto--logo {
+    display: grid;
+    place-items: center;
+    padding: 14%;
+    background: linear-gradient(170deg, var(--sg-gok, #14337f), var(--sg-gok-alt, #1b4098));
+  }
+  .sg-hekim__foto--logo img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+    opacity: 0.94;
+  }
+  .sg-hekim__soz {
+    position: relative;
+    margin: 0;
+    padding: clamp(1.15rem, 2vw, 1.6rem) clamp(1.1rem, 2vw, 1.6rem) 0;
+  }
+  .sg-hekim__soz::before {
+    content: '“';
+    display: block;
+    height: 0.52em;
+    font-family: var(--yazi-baslik);
+    font-size: 3.4rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--kirmizi);
+  }
+  .sg-hekim__soz p {
+    font-size: clamp(1.03rem, 0.99rem + 0.2vw, 1.14rem);
+    line-height: 1.5;
+    color: var(--murekkep);
+  }
+  .sg-hekim__kim {
+    display: grid;
+    gap: 0.15rem;
+    margin: clamp(1.1rem, 2vw, 1.5rem) clamp(1.1rem, 2vw, 1.6rem) clamp(1.15rem, 2vw, 1.6rem);
+    padding-block-start: 0.95rem;
+    border-block-start: 1px solid var(--cizgi-koyu);
+    font-size: var(--b-kucuk);
+    line-height: 1.35;
+    color: var(--murekkep-2);
+  }
+  .sg-hekim__kim strong {
+    font-family: var(--yazi-baslik);
+    font-size: 1.14rem;
+    font-weight: 670;
+    font-stretch: 92%;
+    letter-spacing: -0.012em;
+    line-height: 1.2;
+    color: var(--murekkep);
+  }
+  .sg-hekim__is {
+    color: var(--mavi-koyu);
+    font-weight: 600;
+  }
+  .sg-hekimler__not {
+    margin-block-start: clamp(1.1rem, 2vw, 1.5rem);
+    color: var(--ikincil);
+  }
+  @media (max-width: 61.99rem) {
+    .sg-hekim-izgara {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      gap: 1.1rem;
+    }
+    .sg-hekim,
+    .sg-hekim__kart {
+      grid-row: auto;
+      grid-template-rows: none;
+    }
+    /* Orta genişlik: fotoğraf solda, söz sağda. */
+    .sg-hekim__kart {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      grid-template-areas: 'foto soz' 'foto kim';
+      grid-template-rows: 1fr auto;
+    }
+    .sg-hekim__foto {
+      grid-area: foto;
+      aspect-ratio: auto;
+      min-height: 100%;
+    }
+    .sg-hekim__soz {
+      grid-area: soz;
+    }
+    .sg-hekim__kim {
+      grid-area: kim;
+    }
+  }
+  @media (max-width: 39.99rem) {
+    .sg-hekim__kart {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'foto' 'soz' 'kim';
+      grid-template-rows: auto;
+    }
+    .sg-hekim__foto {
+      aspect-ratio: 4 / 3.6;
+      min-height: 0;
+    }
+    .sg-hekim__foto--logo {
+      aspect-ratio: 4 / 1.7;
+      padding: 8% 20%;
+    }
+  }
+
+  /* ---- Fiyatlar -------------------------------------------------------------------- */
+  .sg-paketler {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto auto auto 1fr auto;
+    gap: clamp(0.9rem, 1.8vw, 1.6rem);
+  }
+  .sg-paket {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 6;
+    row-gap: 0;
+    padding: clamp(1.3rem, 2.6vw, 2.25rem);
+    background: var(--beyaz);
+    border: 1.5px solid var(--murekkep);
+    border-radius: var(--kose);
+    box-shadow: 0.45rem 0.45rem 0 var(--mavi-acik);
+  }
+  .sg-paket--koyu {
+    background: var(--murekkep);
+    color: var(--beyaz);
+    box-shadow: 0.45rem 0.45rem 0 var(--mavi);
+  }
+  .sg-paket__ad {
+    font-size: clamp(1.45rem, 1.25rem + 0.9vw, 1.95rem);
+    font-weight: 700;
+    font-stretch: 88%;
+    letter-spacing: -0.02em;
+    line-height: 1.06;
+  }
+  .sg-paket__kime {
+    margin-block-start: 0.45rem;
+    color: var(--murekkep-2);
+  }
+  .sg-paket--koyu .sg-paket__kime {
+    color: rgb(255 255 255 / 0.8);
+  }
+  .sg-paket__fiyat,
+  .sg-web__fiyat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.1rem 0.6rem;
+  }
+  .sg-paket__fiyat {
+    margin-block-start: clamp(1.1rem, 2vw, 1.5rem);
+    padding-block-start: clamp(1rem, 1.8vw, 1.35rem);
+    border-block-start: 1px solid var(--cizgi-koyu);
+  }
+  .sg-paket--koyu .sg-paket__fiyat {
+    border-color: rgb(255 255 255 / 0.3);
+  }
+  .sg-paket__tutar {
+    font-family: var(--yazi-baslik);
+    font-size: clamp(2.7rem, 2rem + 3vw, 4.25rem);
+    font-weight: 740;
+    font-stretch: 80%;
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+  }
+  .sg-paket__birim {
+    font-family: var(--yazi-baslik);
+    font-size: 1.0625rem;
+    font-weight: 620;
+    font-stretch: 96%;
+    color: var(--murekkep-2);
+  }
+  .sg-paket--koyu .sg-paket__birim {
+    color: rgb(255 255 255 / 0.82);
+  }
+  .sg-paket__ek {
+    min-height: 1.4em;
+    margin-block-start: 0.35rem;
+    font-size: var(--b-kucuk);
+    font-weight: 600;
+    color: var(--sg-acik);
+  }
+  .sg-paket__kalemler {
+    gap: 0.7rem;
+    align-content: start;
+    margin-block: clamp(0.9rem, 1.6vw, 1.2rem) clamp(1.3rem, 2.4vw, 1.9rem);
+  }
+  .sg-paket--koyu .sg-paket__kalemler > li::before {
+    border-color: var(--sg-kirmizi-acik);
+  }
+  .sg-web {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem clamp(1.5rem, 4vw, 4rem);
+    margin-block-start: clamp(0.9rem, 1.8vw, 1.6rem);
+    padding: clamp(1.3rem, 2.6vw, 2.25rem);
+    background: var(--beyaz);
+    border-radius: var(--kose);
+    box-shadow: 0 0 0 1px var(--cizgi-koyu);
+  }
+  .sg-web__metin {
+    max-width: 40em;
+    margin-block-start: 0.5rem;
+    color: var(--murekkep-2);
+  }
+  .sg-web__fiyat {
+    justify-content: flex-end;
+    text-align: end;
+  }
+  .sg-web__fiyat .sg-paket__tutar {
+    font-size: clamp(2.2rem, 1.7rem + 2.2vw, 3.4rem);
+  }
+  .sg-fiyat__not {
+    max-width: 52em;
+    margin-block-start: clamp(1.1rem, 2vw, 1.5rem);
+    color: var(--ikincil);
+  }
+  @media (max-width: 47.99rem) {
+    .sg-paketler {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      gap: 1.4rem;
+    }
+    .sg-web {
+      margin-block-start: 1.4rem;
+    }
+    .sg-paket {
+      grid-row: auto;
+      grid-template-rows: none;
+    }
+    .sg-paket__ek:empty {
+      display: none;
+    }
+    .sg-web {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sg-web__fiyat {
+      justify-content: flex-start;
+      text-align: start;
+    }
+  }
+
+  /* ---- Ön inceleme ------------------------------------------------------------- */
+  .sg-on__ic {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+  }
+  .sg-on__metin {
+    display: grid;
+    gap: clamp(1.1rem, 2vw, 1.5rem);
+    justify-items: start;
+  }
+  .sg-on__adimlar {
+    margin-block: 0.5rem 0.4rem;
+  }
+  .sg-fis {
+    background: var(--kagit);
+    border: 1.5px solid var(--murekkep);
+    border-radius: var(--kose);
+    box-shadow: 0.45rem 0.45rem 0 var(--mavi-acik);
+    padding: clamp(1.15rem, 2.4vw, 1.9rem);
+  }
+  .sg-fis__ust {
+    display: grid;
+    gap: 0.15rem;
+    padding-block-end: 1rem;
+    border-block-end: 1.5px solid var(--murekkep);
+  }
+  .sg-fis__baslik {
+    font-family: var(--yazi-baslik);
+    font-size: var(--b-mikro);
+    font-weight: 650;
+    letter-spacing: 0.012em;
+    color: var(--mavi-koyu);
+  }
+  .sg-fis__kim {
+    font-family: var(--yazi-baslik);
+    font-size: clamp(1.3rem, 1.15rem + 0.6vw, 1.62rem);
+    font-weight: 700;
+    font-stretch: 88%;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .sg-fis__liste {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sg-fis__liste li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    column-gap: 0.95rem;
+    padding-block: 0.95rem;
+    border-block-end: 1px solid var(--cizgi);
+  }
+  .sg-fis__kutu {
+    width: 1.9rem;
+    height: 1.9rem;
+    margin-block-start: 0.05rem;
+    overflow: visible;
+  }
+  .sg-fis__kutu rect {
+    fill: var(--beyaz);
+    stroke: var(--murekkep);
+    stroke-width: 1.6;
+  }
+  .sg-fis__kutu path {
+    fill: none;
+    stroke: var(--kirmizi);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: url(#kalem-dokusu);
+  }
+  .sg-fis__liste p {
+    display: grid;
+    gap: 0.12rem;
+  }
+  .sg-fis__liste strong {
+    font-family: var(--yazi-baslik);
+    font-size: 1.14rem;
+    font-weight: 660;
+    font-stretch: 92%;
+    letter-spacing: -0.012em;
+    line-height: 1.2;
+  }
+  .sg-fis__liste span {
+    font-size: var(--b-kucuk);
+    line-height: 1.4;
+    color: var(--murekkep-2);
+  }
+  .sg-fis__alt {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.35rem 1.25rem;
+    padding-block-start: 0.95rem;
+    font-size: var(--b-mikro);
+    color: var(--ikincil);
+  }
+  @media (max-width: 55.99rem) {
+    .sg-on__ic {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sg-on__metin .dugme {
+      width: 100%;
+    }
+  }
+
+  /* ---- Başvuru -------------------------------------------------------------------- */
+  .sg-basvuru__ic {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .sg-basvuru__metin {
+    display: grid;
+    gap: clamp(1.1rem, 2vw, 1.6rem);
+    justify-items: start;
+    padding-block-start: clamp(0rem, 1.4vw, 1.5rem);
+  }
+  .sg-basvuru__metin h2 {
+    max-width: 11.5em;
+  }
+  .sg-basvuru__metin .isaret {
+    white-space: nowrap;
+  }
+  .sg-basvuru__yollar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem 1.5rem;
+  }
+  .sg-basvuru__tel {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    font-family: var(--yazi-baslik);
+    font-size: 1.125rem;
+    font-weight: 640;
+    font-stretch: 96%;
+    color: var(--murekkep);
+    text-decoration-color: var(--cizgi-koyu);
+    text-underline-offset: 0.28em;
+    font-variant-numeric: tabular-nums;
+  }
+  .sg-basvuru__tel svg {
+    color: var(--mavi);
+  }
+  .sg-basvuru__soz {
+    max-width: 34rem;
+    margin: clamp(0.4rem, 1.5vw, 1.2rem) 0 0;
+    padding-inline-start: 1.15rem;
+    border-inline-start: 3px solid var(--kirmizi);
+  }
+  .sg-basvuru__soz blockquote {
+    margin: 0;
+  }
+  .sg-basvuru__soz blockquote p {
+    font-size: clamp(1.05rem, 1rem + 0.25vw, 1.2rem);
+    line-height: 1.48;
+    color: var(--murekkep);
+  }
+  .sg-basvuru__soz figcaption {
+    margin-block-start: 0.6rem;
+    font-size: var(--b-kucuk);
+    color: var(--murekkep-2);
+  }
+  .sg-basvuru__form {
+    padding: clamp(1.2rem, 2.4vw, 2.1rem);
+    background: var(--beyaz);
+    border: 1.5px solid var(--murekkep);
+    border-radius: var(--kose);
+    box-shadow: 0.45rem 0.45rem 0 rgb(23 61 166 / 0.2);
+    scroll-margin-top: calc(var(--ust-bant) + 1rem);
+  }
+  .sg-basvuru__form .talep__baslik {
+    display: grid;
+    gap: 0.35rem;
+  }
+  @media (max-width: 55.99rem) {
+    .sg-basvuru__ic {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sg-basvuru__yollar .dugme {
+      width: 100%;
+    }
+  }
+  @media (max-width: 26rem) {
+    .sg-basvuru__form {
+      padding-inline: 1.05rem;
+    }
+    .sg-basvuru__form .talep__gonder {
+      padding-inline: 0.6rem;
+      gap: 0.45rem;
+      font-size: 0.975rem;
+      font-stretch: 90%;
+    }
+  }
+
+  /* ---- Katalog ---------------------------------------------------------------------- */
+  .sg-katalog {
+    background: linear-gradient(180deg, var(--sg-gok) 0%, var(--sg-gok-alt) 100%);
+    color: var(--beyaz);
+    padding-block: var(--bolum);
+    overflow: clip;
+  }
+  .sg-katalog__ic {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+  }
+  .sg-katalog__metin {
+    display: grid;
+    gap: clamp(1rem, 2vw, 1.5rem);
+    justify-items: start;
+  }
+  .sg-katalog__metin h2 {
+    max-width: 13em;
+  }
+  .sg-katalog__metin .giris {
+    color: rgb(255 255 255 / 0.86);
+  }
+  .sg-katalog__metin .dugme {
+    margin-block-start: 0.4rem;
+  }
+  .sg-katalog__kunye {
+    color: rgb(255 255 255 / 0.72);
+  }
+  .sg-katalog__sonra {
+    padding: 0.75rem 1rem;
+    border-radius: var(--kose);
+    background: rgb(255 255 255 / 0.12);
+    font-size: var(--b-kucuk);
+  }
+  .sg-katalog__sonra a {
+    color: inherit;
+    text-decoration-color: rgb(255 255 255 / 0.6);
+  }
+  .sg-katalog__sayfalar {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    width: min(100%, 24rem);
+    justify-self: center;
+    padding-block: 1.25rem;
+  }
+  .sg-katalog__sayfa {
+    grid-area: 1 / 1;
+    display: block;
+    width: 72%;
+    border-radius: 3px;
+    overflow: hidden;
+    background: var(--kagit);
+    box-shadow:
+      0 0 0 1px rgb(5 10 28 / 0.3),
+      0.5rem 0.6rem 0 rgb(5 10 28 / 0.32);
+    transform-origin: 50% 100%;
+    transition: transform 420ms var(--sg-hizli);
+  }
+  .sg-katalog__sayfa img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .sg-katalog__sayfa--arka {
+    transform: translateX(-17%) rotate(-7deg);
+  }
+  .sg-katalog__sayfa--orta {
+    transform: translateX(17%) rotate(6deg);
+  }
+  .sg-katalog__sayfa--on {
+    width: 76%;
+    z-index: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sg-katalog__sayfalar:hover .sg-katalog__sayfa--arka {
+      transform: translateX(-23%) rotate(-10deg);
+    }
+    .sg-katalog__sayfalar:hover .sg-katalog__sayfa--orta {
+      transform: translateX(23%) rotate(9deg);
+    }
+    .sg-katalog__sayfalar:hover .sg-katalog__sayfa--on {
+      transform: translateY(-1.5%);
+    }
+  }
+  @media (max-width: 55.99rem) {
+    .sg-katalog__ic {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sg-katalog__sayfalar {
+      order: -1;
+      width: min(78%, 19rem);
+    }
+    .sg-katalog__metin .dugme {
+      width: 100%;
+    }
+  }
+
+  /* ---- Canlandırma ------------------------------------------------------------------ */
+  @keyframes sg-gir {
+    from {
+      opacity: 0;
+      transform: translateY(0.6em);
+    }
+  }
+  @keyframes sg-ciz {
+    from {
+      background-size: 0% var(--sg-kalinlik, 2px);
+    }
+  }
+  @keyframes sg-yaz {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+  @keyframes sg-dus {
+    0% {
+      opacity: 0;
+      transform: translateY(-160%);
+    }
+    62% {
+      opacity: 1;
+      transform: translateY(6%);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes sg-uza {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes sg-kalem {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes sg-imlec {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes sg-yerles {
+    from {
+      transform: none;
+    }
+  }
+  @keyframes sg-oturt {
+    from {
+      transform: scale(1.045);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sg-arama__imlec {
+      animation: sg-imlec 1.05s steps(1) infinite;
+    }
+    /* Üst alan: bir kez, sırayla yerine oturur. */
+    .js .sg-kapak__metin > *,
+    .js .sg-arama {
+      animation: sg-gir 720ms var(--sg-hizli) both;
+    }
+    .js .sg-arama {
+      animation-delay: 520ms;
+    }
+    .js .sg-kapak__metin > :nth-child(2) {
+      animation-delay: 120ms;
+    }
+    .js .sg-kapak__metin > :nth-child(3) {
+      animation-delay: 200ms;
+    }
+    .js .sg-kapak__metin > :nth-child(4) {
+      animation-delay: 280ms;
+    }
+    .js .sg-kapak__metin > :nth-child(5) {
+      animation-delay: 360ms;
+    }
+    .js .sg-kapak__gorsel img {
+      animation: sg-oturt 1600ms var(--sg-hizli) both;
+    }
+
+    /* Sahneler: görünüme girene kadar boş bekler, girince bir kez oynar. */
+    .js [data-sahne]:not([data-oyna]) :is(.sg-gir, .sg-dus) {
+      opacity: 0;
+    }
+    .js [data-sahne]:not([data-oyna]) .sg-sil {
+      background-size: 0% 2px;
+    }
+    .js [data-sahne]:not([data-oyna]) .sg-yaz {
+      clip-path: inset(0 100% 0 0);
+    }
+    .js [data-sahne]:not([data-oyna]) .sg-reel__ilerleme {
+      transform: scaleX(0);
+    }
+    [data-oyna] .sg-gir {
+      animation: sg-gir 460ms var(--sg-hizli) both;
+      animation-delay: calc(var(--g, 0) * 1ms);
+    }
+    [data-oyna] .sg-sil {
+      animation: sg-ciz 420ms cubic-bezier(0.55, 0.1, 0.25, 1) both;
+      animation-delay: calc(var(--g, 0) * 1ms);
+    }
+    [data-oyna] .sg-yaz {
+      animation: sg-yaz calc(var(--harf, 20) * 34ms) steps(var(--harf, 20)) both;
+      animation-delay: calc(var(--g, 0) * 1ms);
+    }
+    [data-oyna] .sg-dus {
+      animation: sg-dus 620ms cubic-bezier(0.3, 0.9, 0.3, 1) both;
+      animation-delay: calc(var(--g, 0) * 1ms);
+    }
+    [data-oyna] .sg-reel__ilerleme {
+      animation: sg-uza 6s linear 900ms both;
+    }
+
+    /* Taslak: satırlar sırayla çizilir, not ardından gelir, en sonda onay işareti atılır. */
+    .js .sg-taslak:not([data-oyna]) del {
+      background-size: 0% 2.5px;
+    }
+    .js .sg-taslak:not([data-oyna]) ins,
+    .js .sg-taslak:not([data-oyna]) .sg-taslak__not,
+    .js .sg-taslak:not([data-oyna]) .sg-taslak__onay p {
+      opacity: 0;
+    }
+    .js .sg-taslak:not([data-oyna]) .sg-taslak__tik path,
+    .js .sg-fis:not([data-oyna]) .sg-fis__kutu path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    .sg-taslak[data-oyna] del {
+      --sg-kalinlik: 2.5px;
+      animation: sg-ciz 460ms cubic-bezier(0.55, 0.1, 0.25, 1) both;
+      animation-delay: calc(var(--i) * 520ms + 150ms);
+    }
+    .sg-taslak[data-oyna] .sg-taslak__not {
+      animation: sg-gir 420ms var(--sg-hizli) both;
+      animation-delay: calc(var(--i) * 520ms + 420ms);
+    }
+    .sg-taslak[data-oyna] ins {
+      animation: sg-gir 420ms var(--sg-hizli) both;
+      animation-delay: calc(var(--i) * 520ms + 560ms);
+    }
+    .sg-taslak[data-oyna] .sg-taslak__tik path {
+      stroke-dasharray: 1;
+      animation: sg-kalem 520ms cubic-bezier(0.55, 0.1, 0.25, 1) 2900ms both;
+    }
+    .sg-taslak[data-oyna] .sg-taslak__onay p {
+      animation: sg-gir 460ms var(--sg-hizli) 3150ms both;
+    }
+
+    /* Ön inceleme fişi: kutular sırayla işaretlenir. */
+    .sg-fis[data-oyna] .sg-fis__kutu path {
+      stroke-dasharray: 1;
+      animation: sg-kalem 460ms cubic-bezier(0.55, 0.1, 0.25, 1) both;
+      animation-delay: calc(var(--i) * 380ms + 250ms);
+    }
+
+    /* Katalog: sayfalar kapağın arkasından açılır. */
+    .js .sg-katalog__sayfalar:not([data-oyna]) .sg-katalog__sayfa--arka,
+    .js .sg-katalog__sayfalar:not([data-oyna]) .sg-katalog__sayfa--orta {
+      transform: none;
+    }
+    .sg-katalog__sayfalar[data-oyna] .sg-katalog__sayfa--arka,
+    .sg-katalog__sayfalar[data-oyna] .sg-katalog__sayfa--orta {
+      animation: sg-yerles 760ms var(--sg-hizli) 120ms both;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sg-kapak__isler a,
+    .sg-katalog__sayfa {
+      transition: none !important;
+    }
+  }
+</style>

@@ -164,12 +164,22 @@ function mobilCagri() {
   const cubuklar = [...document.querySelectorAll<HTMLElement>('[data-mobil-cagri], [data-yuzen-cagri]')];
   if (!cubuklar.length || !('IntersectionObserver' in window)) return;
   const engeller = new Set<Element>();
+  let tanitildi = false;
   const guncelle = () => {
     const goster = engeller.size === 0 && !document.body.hasAttribute('data-cerez-acik');
     cubuklar.forEach((cubuk) => {
       cubuk.toggleAttribute('data-goster', goster);
       cubuk.inert = !goster;
     });
+    // Yüzen WhatsApp düğmesi ilk kez göründüğünde etiketi birkaç saniye açık kalır, sonra yalnız daire durur.
+    if (goster && !tanitildi) {
+      tanitildi = true;
+      const wa = document.querySelector<HTMLElement>('[data-yuzen-cagri]');
+      if (wa) {
+        wa.setAttribute('data-tanit', '');
+        setTimeout(() => wa.removeAttribute('data-tanit'), 5200);
+      }
+    }
   };
   const basEngeli = document.createElement('div');
   basEngeli.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:70vh;pointer-events:none';

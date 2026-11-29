@@ -15,6 +15,7 @@ import Ikon from '../components/Ikon.astro';
 import Isaret from '../components/Isaret.astro';
 import { talepBul } from '../lib/talepler';
 import { whatsappMesaji } from '../lib/iletisim';
+import { sektorGorseli } from '../data/sektorler';
 
 import zarf from '../assets/cizimler/zarf.png';
 import soru from '../assets/cizimler/soru.png';
@@ -42,6 +43,8 @@ if (kimlik) {
 }
 const taze = talep && Date.now() - Date.parse(talep.olusturma) < 20 * 60_000;
 const onay = taze ? talep : null;
+// Sağlık açılış sayfasından gelen talep: hekime reklam yazısı önerilmez, katalog ve sağlık sayfası gösterilir.
+const saglik = Boolean(onay?.sayfa?.startsWith('/lp/saglik'));
 Astro.response.headers.set('Cache-Control', 'no-store');
 
 const sonraki: Record<string, { soru: string; url: string }> = {
@@ -58,7 +61,13 @@ const oneriCizimi = onay?.kanal === 'google-ads' ? telefon : onay?.kanal === 'me
 const siradakiler = [
   { ad: 'Talebinizi okuyoruz', metin: 'Yazdıklarınıza, eklediyseniz site ya da Instagram adresinize görüşmeden önce bakıyoruz.', cizim: liste },
   { ad: 'Size dönüyoruz', metin: `Seçtiğiniz yoldan, ${yol} size ulaşıyoruz. Formu yeniden göndermeniz gerekmez.`, cizim: telefon },
-  { ad: 'Görüşüyoruz', metin: 'İşletmenizi dinliyor, hangi hizmetin işinize yarayacağını ve nereden başlanacağını birlikte konuşuyoruz.', cizim: balon },
+  {
+    ad: 'Görüşüyoruz',
+    metin: saglik
+      ? 'Uzmanlığınızı ve çalıştığınız yeri dinliyor, ücretsiz ön incelemede nereye bakacağımızı birlikte konuşuyoruz.'
+      : 'İşletmenizi dinliyor, hangi hizmetin işinize yarayacağını ve nereden başlanacağını birlikte konuşuyoruz.',
+    cizim: balon,
+  },
 ];
 const calismalar = {
   tur: 'Projeler',
@@ -87,6 +96,7 @@ const calismalar = {
             data-olay-kimligi={onay.kimlik}
             data-kanal={onay.kanal}
             data-kampanya-durumu={onay.kampanya_durumu}
+            data-form-sayfasi={onay.sayfa}
             data-tur={onay.tur}
           >
             <div class="sonuc__metin">
@@ -165,11 +175,26 @@ const calismalar = {
       <IlgiliSayfalar
         baslik="Görüşmeden önce göz atmak isterseniz"
         zemin="kagit"
-        sayfalar={[
-          { tur: 'Blog', baslik: oneri.soru, url: oneri.url, cizim: oneriCizimi },
-          calismalar,
-          { tur: 'Hakkımızda', baslik: 'Nasıl çalışıyoruz?', metin: 'Neye söz veriyoruz, neye vermiyoruz.', url: '/hakkimizda/', cizim: defter },
-        ]}
+        sayfalar={
+          saglik
+            ? [
+                { tur: 'Katalog', baslik: 'Sağlık hizmet kataloğu', metin: 'Ne yaptığımız ve sağlıkta tanıtım kuralları, 16 sayfa (PDF).', url: '/katalog/satislari-artir-saglik-hizmet-katalogu-2026.pdf', cizim: liste },
+                {
+                  tur: 'Sağlık ve klinikler',
+                  baslik: 'Doktorlar ve klinikler için web sitesi ve SEO',
+                  metin: 'Hekimlerin en çok sorduğu sorular ve yanıtları.',
+                  url: '/sektorler/saglik-ve-klinikler/',
+                  gorsel: sektorGorseli('saglik-ve-klinikler'),
+                  gorselAlt: 'Kâğıttan, pencereleri ışıklı modern bir klinik',
+                },
+                { tur: 'Hakkımızda', baslik: 'Nasıl çalışıyoruz?', metin: 'Neye söz veriyoruz, neye vermiyoruz.', url: '/hakkimizda/', cizim: defter },
+              ]
+            : [
+                { tur: 'Blog', baslik: oneri.soru, url: oneri.url, cizim: oneriCizimi },
+                calismalar,
+                { tur: 'Hakkımızda', baslik: 'Nasıl çalışıyoruz?', metin: 'Neye söz veriyoruz, neye vermiyoruz.', url: '/hakkimizda/', cizim: defter },
+              ]
+        }
       />
     ) : (
       <IlgiliSayfalar
@@ -202,6 +227,8 @@ const calismalar = {
         event_id: kimlik,
         channel: kutu.dataset.kanal,
         campaign_status: kutu.dataset.kampanyaDurumu,
+        // Talebin gönderildiği sayfa (ör. /lp/saglik/): etiket yöneticisinde reklam açılış sayfasının dönüşümünü ayırmak için.
+        form_location: kutu.dataset.formSayfasi,
         page_type: 'tesekkur',
       });
       // Meta Piksel yüklüyse aynı olay kimliğiyle gönderilir (sunucu olayıyla tekilleştirme için).

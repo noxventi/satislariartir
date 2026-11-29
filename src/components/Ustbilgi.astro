@@ -35,8 +35,10 @@ interface Props {
   /** Reklam açılış sayfalarında yalnız küçük marka başlığı ve iki bağlantı gösterilir. */
   sade?: boolean;
   sadeBaglantilar?: { etiket: string; url: string }[];
+  /** Sade kipte bağlantıların yanında duran küçük çağrı düğmesi (reklam açılış sayfaları). */
+  sadeCagri?: { etiket: string; url: string };
 }
-const { sade = false, sadeBaglantilar = [] } = Astro.props;
+const { sade = false, sadeBaglantilar = [], sadeCagri } = Astro.props;
 const yol = Astro.url.pathname;
 const etkin = (url: string) => (yol === url || (url !== '/' && yol.startsWith(url)) ? 'page' : undefined);
 const { telefon, whatsapp } = SITE.iletisim;
@@ -64,13 +66,21 @@ const baslangiclar = [
 
     {
       sade ? (
-        <nav class="ust__sade" aria-label="Sayfa bağlantıları">
-          {sadeBaglantilar.map((b) => (
-            <a class="ust__bag" href={b.url}>
-              <span>{b.etiket}</span>
+        <>
+          <nav class:list={['ust__sade', sadeCagri && 'ust__sade--cagrili']} aria-label="Sayfa bağlantıları">
+            {sadeBaglantilar.map((b) => (
+              <a class="ust__bag" href={b.url}>
+                <span>{b.etiket}</span>
+              </a>
+            ))}
+          </nav>
+          {sadeCagri && (
+            <a class="dugme dugme--kucuk ust__sade-cagri" href={sadeCagri.url} data-olay="cta_click" data-yer="ust-menu">
+              {sadeCagri.etiket}
+              <Ikon ad="arrow-right" boyut={16} />
             </a>
-          ))}
-        </nav>
+          )}
+        </>
       ) : (
         <>
           <nav class="ust__menu" aria-label="Ana menü">
@@ -471,6 +481,25 @@ const baslangiclar = [
   }
   .ust__sade .ust__bag {
     font-size: 0.9875rem;
+  }
+  /* Çağrı düğmesi olan sade üst bilgi: dar ekranda bağlantılar yerini düğmeye bırakır. */
+  .ust__sade-cagri {
+    flex: none;
+  }
+  @media (max-width: 47.99rem) {
+    .ust__sade--cagrili {
+      display: none;
+    }
+    .ust__sade-cagri {
+      margin-inline-start: auto;
+      min-height: 2.5rem;
+      padding-inline: 0.8rem;
+      font-size: 0.9375rem;
+      font-stretch: 92%;
+    }
+    .ust__sade-cagri :global(svg) {
+      display: none;
+    }
   }
 
   /* ---- Okuma çizgisi: sayfa kaydıkça alt kenarda kırmızı kalemle uzar. */

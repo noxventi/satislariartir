@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 const adlar = [
   'arrow-right', 'arrow-up-right', 'arrow-left', 'arrow-down', 'caret-down', 'caret-right', 'list', 'x',
-  'phone', 'envelope-simple', 'whatsapp-logo', 'check', 'check-circle', 'warning-circle', 'info',
+  'phone', 'envelope-simple', 'whatsapp-logo', 'whatsapp-logo-fill', 'check', 'check-circle', 'warning-circle', 'info',
   'magnifying-glass', 'instagram-logo', 'google-logo', 'chat-circle-text', 'cursor-click',
   'clipboard-text', 'note-pencil', 'file-text', 'clock', 'calendar-blank', 'link-simple', 'plus', 'minus',
   'pencil-simple-line', 'map-pin', 'user', 'buildings', 'arrow-counter-clockwise', 'circle-notch',

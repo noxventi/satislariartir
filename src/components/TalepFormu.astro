@@ -20,8 +20,25 @@ interface Props {
   /** Ölçümde form_location. */
   konum: string;
   kimlik?: string;
+  /** "İşletme adınız" alanının etiketi ve örnek yazısı (ör. hekimler için "Muayenehaneniz ya da kliniğiniz"). */
+  isletmeEtiketi?: string;
+  isletmeOrnek?: string;
+  /** true ise konu seçimi gösterilmez; kanal gizli alanla gönderilir (tek konulu açılış sayfaları). */
+  kanalGizli?: boolean;
+  /** İsteğe bağlı not alanının etiketi. */
+  mesajEtiketi?: string;
 }
-const { kanal = 'belirsiz', cagri = 'Talebimi gönder', kampanyaDurumu = '', konum, kimlik = 'talep' } = Astro.props;
+const {
+  kanal = 'belirsiz',
+  cagri = 'Talebimi gönder',
+  kampanyaDurumu = '',
+  konum,
+  kimlik = 'talep',
+  isletmeEtiketi = 'İşletme adınız',
+  isletmeOrnek,
+  kanalGizli = false,
+  mesajEtiketi = 'Kısaca neyi çözmek istiyorsunuz?',
+} = Astro.props;
 const k = (ad: string) => `${kimlik}-${ad}`;
 ---
 
@@ -63,8 +80,8 @@ const k = (ad: string) => `${kimlik}-${ad}`;
       <p class="alan__hata" id={k('ad-hata')} data-hata="ad" hidden></p>
     </div>
     <div class="alan">
-      <label for={k('isletme')}>İşletme adınız</label>
-      <input class="girdi" id={k('isletme')} name="isletme" type="text" autocomplete="organization" required maxlength="120" aria-describedby={k('isletme-hata')} />
+      <label for={k('isletme')}>{isletmeEtiketi}</label>
+      <input class="girdi" id={k('isletme')} name="isletme" type="text" autocomplete="organization" required maxlength="120" placeholder={isletmeOrnek} aria-describedby={k('isletme-hata')} />
       <p class="alan__hata" id={k('isletme-hata')} data-hata="isletme" hidden></p>
     </div>
   </div>
@@ -94,12 +111,22 @@ const k = (ad: string) => `${kimlik}-${ad}`;
     <p class="alan__hata" id={k('eposta-hata')} data-hata="eposta" hidden></p>
   </div>
 
-  <div class="alan">
-    <label for={k('kanal')}>Hangi konuda görüşmek istiyorsunuz?</label>
-    <select class="girdi" id={k('kanal')} name="kanal">
-      {KANALLAR.map((o) => <option value={o.deger} selected={o.deger === kanal}>{o.etiket}</option>)}
-    </select>
-  </div>
+  {
+    kanalGizli ? (
+      <input type="hidden" name="kanal" value={kanal} />
+    ) : (
+      <div class="alan">
+        <label for={k('kanal')}>Hangi konuda görüşmek istiyorsunuz?</label>
+        <select class="girdi" id={k('kanal')} name="kanal">
+          {KANALLAR.map((o) => (
+            <option value={o.deger} selected={o.deger === kanal}>
+              {o.etiket}
+            </option>
+          ))}
+        </select>
+      </div>
+    )
+  }
 
   <details class="talep__ek">
     <summary>
@@ -108,7 +135,7 @@ const k = (ad: string) => `${kimlik}-${ad}`;
     </summary>
     <div class="talep__ek-ic">
       <div class="alan">
-        <label for={k('mesaj')}>Kısaca neyi çözmek istiyorsunuz?</label>
+        <label for={k('mesaj')}>{mesajEtiketi}</label>
         <textarea class="girdi" id={k('mesaj')} name="mesaj" rows="3" maxlength="1200"></textarea>
       </div>
       <div class="alan">

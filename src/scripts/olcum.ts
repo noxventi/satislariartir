@@ -16,7 +16,8 @@ export type OlayAdi =
   | 'generate_lead'
   | 'whatsapp_click'
   | 'phone_click'
-  | 'instagram_click';
+  | 'instagram_click'
+  | 'catalog_download';
 
 const IZINLI = new Set([
   'page_type',

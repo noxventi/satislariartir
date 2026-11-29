@@ -12,7 +12,7 @@ import Altbilgi from '../components/Altbilgi.astro';
 import Ikon from '../components/Ikon.astro';
 import logo from '../data/logo.json';
 import { GENEL_CAGRI, SITE, type HizmetKimligi } from '../site.config';
-import { TELEFON_BAGLANTISI, whatsappBaglantisi } from '../lib/iletisim';
+import { TELEFON_BAGLANTISI, whatsappBaglantisi, whatsappMesaji } from '../lib/iletisim';
 
 export interface Kirinti {
   ad: string;
@@ -35,6 +35,10 @@ interface Props {
   /** Reklam açılış sayfası: sade üst ve alt bilgi. */
   sade?: boolean;
   sadeBaglantilar?: { etiket: string; url: string }[];
+  /** Sade üst bilgide, bağlantıların yanında duran küçük çağrı düğmesi. */
+  sadeCagri?: { etiket: string; url: string };
+  /** WhatsApp sohbetinin hazır ilk cümlesi. Verilmezse sayfanın hizmetine göre üretilir. Kişisel veri yazılmaz. */
+  whatsappMetni?: string;
   ogGorsel?: string;
   onYukle?: { href: string; imagesrcset?: string; imagesizes?: string; media?: string; type?: string }[];
 }
@@ -51,6 +55,8 @@ const {
   cagri = GENEL_CAGRI,
   sade = false,
   sadeBaglantilar,
+  sadeCagri,
+  whatsappMetni,
   ogGorsel = '/og.jpg',
   onYukle = [],
 } = Astro.props;
@@ -76,7 +82,7 @@ const kirintiVerisi =
 const tumVeri = [...yapisalVeri, ...kirintiVerisi];
 
 // WhatsApp sohbeti sayfanın hizmetine göre hazır bir ilk cümleyle açılır.
-const whatsappAdresi = whatsappBaglantisi(hizmet);
+const whatsappAdresi = whatsappMetni ? whatsappMesaji(whatsappMetni) : whatsappBaglantisi(hizmet);
 const cerezBandiGoster = import.meta.env.PUBLIC_CEREZ_BANDI === '1';
 // Ön izleme ortamı aramaya açılmaz.
 const taslakOrtam = import.meta.env.PUBLIC_SITE_ORTAMI === 'taslak';
@@ -130,7 +136,7 @@ const taslakOrtam = import.meta.env.PUBLIC_SITE_ORTAMI === 'taslak';
 
   <body data-sayfa-turu={sayfaTuru} data-hizmet={hizmet} data-proje={proje}>
     <a class="atla" href="#icerik">İçeriğe geç</a>
-    <Ustbilgi sade={sade} sadeBaglantilar={sadeBaglantilar} />
+    <Ustbilgi sade={sade} sadeBaglantilar={sadeBaglantilar} sadeCagri={sadeCagri} />
 
     <main id="icerik">
       <slot />
@@ -150,20 +156,23 @@ const taslakOrtam = import.meta.env.PUBLIC_SITE_ORTAMI === 'taslak';
             </a>
           )}
           {whatsappAdresi && (
-            <a class="mobil-cagri__ikon" href={whatsappAdresi} aria-label="WhatsApp’tan yazın" data-yer="mobil-cubuk" rel="noopener">
-              <Ikon ad="whatsapp-logo" boyut={22} />
+            <a class="mobil-cagri__ikon mobil-cagri__ikon--wa" href={whatsappAdresi} aria-label="WhatsApp’tan yazın" data-yer="mobil-cubuk" rel="noopener">
+              <Ikon ad="whatsapp-logo-fill" boyut={27} />
             </a>
           )}
         </div>
       )
     }
 
-    {/* Geniş ekran: ilk ekran geçildikten sonra sağ altta beliren WhatsApp düğmesi. Form ve alt bilgi görünürken gizlenir. */}
+    {/* Geniş ekran: ilk ekran geçildikten sonra sağ altta beliren WhatsApp düğmesi. Form ve alt bilgi görünürken gizlenir.
+        Yeşil daire herkesin tanıdığı işarettir; etiket ilk görünüşte birkaç saniye, sonra üzerine gelince ya da odakta açılır. */}
     {
       cagri && whatsappAdresi && (
-        <a class="yuzen-wa" href={whatsappAdresi} target="_blank" rel="noopener" data-yuzen-cagri data-yer="yuzen-dugme" inert>
-          <Ikon ad="whatsapp-logo" boyut={22} />
-          <span>WhatsApp’tan yazın</span>
+        <a class="yuzen-wa" href={whatsappAdresi} target="_blank" rel="noopener" data-yuzen-cagri data-yer="yuzen-dugme" aria-label="WhatsApp’tan yazın" inert>
+          <span class="yuzen-wa__etiket" aria-hidden="true">WhatsApp’tan yazın</span>
+          <span class="yuzen-wa__daire">
+            <Ikon ad="whatsapp-logo-fill" boyut={31} />
+          </span>
         </a>
       )
     }
@@ -256,54 +265,133 @@ const taslakOrtam = import.meta.env.PUBLIC_SITE_ORTAMI === 'taslak';
     }
   }
 
-  /* Yüzen WhatsApp düğmesi: kâğıt etiket, lacivert sert gölge. Yalnız geniş ekranda. */
+  /* WhatsApp yeşili: beyaz işaretle 3:1 karşıtlığı tutan ton. */
+  .yuzen-wa,
+  .mobil-cagri__ikon--wa {
+    --wa: #1da851;
+    --wa-koyu: #178f45;
+  }
+  .mobil-cagri__ikon--wa {
+    border-color: var(--wa);
+    background: var(--wa);
+    color: var(--beyaz);
+  }
+  .mobil-cagri__ikon--wa:active {
+    border-color: var(--wa-koyu);
+    background: var(--wa-koyu);
+  }
+
+  /* Yüzen WhatsApp düğmesi: yeşil daire, beyaz halka, yumuşak gölge. Yalnız geniş ekranda.
+     Etiket dairenin solunda durur ve bağlantının dokunma alanını büyütmez. */
   .yuzen-wa {
     position: fixed;
-    right: clamp(1rem, 2vw, 1.75rem);
-    bottom: clamp(1rem, 2vw, 1.75rem);
+    right: clamp(1.1rem, 2vw, 1.75rem);
+    bottom: clamp(1.1rem, 2vw, 1.75rem);
     z-index: 30;
     display: none;
-    align-items: center;
-    gap: 0.55rem;
-    height: 3rem;
-    padding-inline: 0.95rem 1.1rem;
-    background: var(--beyaz);
-    border: 1.5px solid var(--murekkep);
-    border-radius: var(--kose);
-    box-shadow: 4px 4px 0 var(--murekkep);
-    font-family: var(--yazi-baslik);
-    font-size: 0.9375rem;
-    font-weight: 640;
-    font-stretch: 94%;
-    line-height: 1;
-    color: var(--murekkep);
+    border-radius: 50%;
     text-decoration: none;
     opacity: 0;
     transform: translateY(0.75rem);
     transition:
       opacity 240ms,
-      transform 320ms var(--yumusak),
-      box-shadow 160ms;
-  }
-  .yuzen-wa svg {
-    color: var(--mavi);
+      transform 320ms var(--yumusak);
+    -webkit-tap-highlight-color: transparent;
   }
   .yuzen-wa[data-goster] {
     opacity: 1;
     transform: none;
   }
-  .yuzen-wa[data-goster]:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 var(--kirmizi);
+  .yuzen-wa__daire {
+    display: grid;
+    place-items: center;
+    width: 3.625rem;
+    height: 3.625rem;
+    border-radius: 50%;
+    background: var(--wa);
+    color: var(--beyaz);
+    box-shadow:
+      0 0 0 3px var(--beyaz),
+      0 2px 4px rgb(16 28 57 / 0.18),
+      0 14px 28px -10px rgb(16 28 57 / 0.55);
+    transition:
+      transform 200ms var(--yumusak),
+      background-color 160ms;
+  }
+  .yuzen-wa__etiket {
+    position: absolute;
+    right: calc(100% + 0.75rem);
+    top: 50%;
+    padding: 0.6rem 0.85rem 0.64rem;
+    border-radius: var(--kose);
+    background: var(--murekkep);
+    color: var(--beyaz);
+    font-family: var(--yazi-baslik);
+    font-size: 0.9375rem;
+    font-weight: 620;
+    font-stretch: 96%;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow: 0 10px 22px -12px rgb(16 28 57 / 0.6);
+    opacity: 0;
+    transform: translate(0.4rem, -50%);
+    pointer-events: none;
+    transition:
+      opacity 180ms,
+      transform 260ms var(--yumusak);
+  }
+  /* Etiketin daireye bakan küçük ucu. */
+  .yuzen-wa__etiket::after {
+    content: '';
+    position: absolute;
+    right: -0.28rem;
+    top: 50%;
+    width: 0.6rem;
+    height: 0.6rem;
+    background: inherit;
+    border-radius: 1px;
+    transform: translateY(-50%) rotate(45deg);
+  }
+  .yuzen-wa[data-tanit] .yuzen-wa__etiket,
+  .yuzen-wa:focus-visible .yuzen-wa__etiket {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+  .yuzen-wa:focus-visible {
+    outline: 2px solid var(--mavi);
+    outline-offset: 6px;
+  }
+  .yuzen-wa:active .yuzen-wa__daire {
+    transform: scale(0.96);
+    background: var(--wa-koyu);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .yuzen-wa:hover .yuzen-wa__etiket {
+      opacity: 1;
+      transform: translate(0, -50%);
+    }
+    .yuzen-wa:hover .yuzen-wa__daire {
+      background: var(--wa-koyu);
+      transform: scale(1.05);
+    }
+    .yuzen-wa:hover:active .yuzen-wa__daire {
+      transform: scale(0.96);
+    }
   }
   @media (min-width: 48rem) {
     .js .yuzen-wa {
-      display: inline-flex;
+      display: block;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .yuzen-wa {
-      transition: none;
+    .yuzen-wa,
+    .yuzen-wa__daire,
+    .yuzen-wa__etiket {
+      transition: opacity 160ms;
+    }
+    .yuzen-wa:hover .yuzen-wa__daire,
+    .yuzen-wa:active .yuzen-wa__daire {
+      transform: none;
     }
   }
 
