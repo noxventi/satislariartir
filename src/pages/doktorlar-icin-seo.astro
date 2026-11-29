@@ -16,7 +16,6 @@
  *   sitelerinden, Ayşe Gül Aydın portresi daha önce hekimin sitesinden alınmış kopyadan.
  * - Katalog: marka sahibinin kararıyla özgün sağlık kataloğu indirilir (içinde Doç. Dr. Pınar Taşdemir de geçer);
  *   sayfanın kendi metninde ve görsellerinde anılmaz.
- * - Sahnelerdeki arama, harita, site, Reels ve yapay zekâ örnekleri temsilidir; gerçek bir hekime ait değildir.
  * - Başlığın ilk satırı reklam grubuna göre değişir: ?konu=seo | web | dis | klinik | ajans | harita | instagram
  *   (yalnız aşağıdaki hazır ifadeler; adres çubuğundaki metin sayfaya yazılmaz).
  * - Arama verisi: arastirma/saglik-acilis-sayfasi-anahtar-kelimeler-2026-11-29.md
@@ -86,9 +85,10 @@ const dayanaklar = [
 /**
  * Beş iş: solda nasıl çalıştığımız, sağda temsili sahne ve o işi birlikte yürüttüğümüz hekim.
  * Marka sahibinin isteğiyle (29 Kasım 2026) “Sözümüz” kutuları kaldırıldı; sayfada söz verme dili kullanılmaz.
- * Metinler sağlık kataloğuyla aynı çizgidedir. "kanit.tur": 'olcum' gerçek ve tarihli bir ölçümdür (OpenSEO,
- * 29 Kasım 2026: canlı Google sonuçları üç okuma, Gemini tek okuma; site kontrolü tarayıcıyla); 'soz' hekimin kayıtlı sözüdür.
- * Ölçüm cümlesi yalnız o gün görüleni söyler; sıra ya da sonuç sözü değildir.
+ * Metinler sağlık kataloğuyla aynı çizgidedir. Sağdaki kart hekimin KAYITLI sözünden bir bölümdür: "cumle" sözün ilk
+ * cümlesini, son cümlesini ya da tamamını seçer; metin kelimesi kelimesine kayıttan gelir, burada yeniden yazılmaz.
+ * "olcum" küçük puntoyla duran gerçek ve tarihli bir ölçümdür (OpenSEO, 29 Kasım 2026: canlı Google sonuçları üç okuma,
+ * Gemini tek okuma; site kontrolü tarayıcıyla). Hekim adına söz uydurulmaz: yeni bir cümle ancak hekim onaylarsa girer.
  */
 const duraklar = [
   {
@@ -106,9 +106,8 @@ const duraklar = [
     ],
     kanit: {
       hekim: 'belda-yurtseven-tuner',
-      tur: 'olcum',
-      metin: 'Google’a “eskişehir dermatolog” yazıldığında harita kutusunda yer alıyor.',
-      not: '29 Kasım 2026 ölçümü; üç okumanın üçünde.',
+      cumle: 'ilk',
+      olcum: 'Google’a “eskişehir dermatolog” yazıldığında harita kutusunda yer alıyor (29 Kasım 2026 ölçümü).',
     },
   },
   {
@@ -124,7 +123,7 @@ const duraklar = [
       'Hastaların sorularına düzenli bilgilendirici yazılar hazırlar, onayınızla yayımlarız.',
       'Adınızla çıkan eski ve yanlış bilgileri bulur, düzeltilmesi için yol gösteririz.',
     ],
-    kanit: { hekim: 'emre-apaydin', tur: 'soz', metin: '', not: '' },
+    kanit: { hekim: 'emre-apaydin', cumle: 'tam', olcum: '' },
   },
   {
     kimlik: 'yapay-zeka',
@@ -140,11 +139,9 @@ const duraklar = [
       'Sitenize, yapay zekânın kolayca okuyacağı açık ve kısa yanıtlar ekleriz.',
     ],
     kanit: {
-      hekim: 'emre-apaydin',
-      tur: 'olcum',
-      metin:
-        'Gemini, “Ankara’da burun estetiği (rinoplasti) yapan kulak burun boğaz uzmanı önerir misin?” sorusunda adını anıyor ve kaynak olarak kendi sitesini gösteriyor.',
-      not: '29 Kasım 2026, tek okuma. Yapay zekâ yanıtları sorudan soruya değişebilir.',
+      hekim: 'belda-yurtseven-tuner',
+      cumle: 'son',
+      olcum: 'Gemini, “Eskişehir’de dermatoloji uzmanı önerir misin?” sorusunda adını anıyor (29 Kasım 2026, tek okuma).',
     },
   },
   {
@@ -162,9 +159,8 @@ const duraklar = [
     ],
     kanit: {
       hekim: 'ayse-gul-aydin',
-      tur: 'olcum',
-      metin: 'Yenilenen sitesi yayında ve arama motorlarına açık.',
-      not: '29 Kasım 2026’da kontrol edildi.',
+      cumle: 'ilk',
+      olcum: 'Yenilenen sitesi yayında ve arama motorlarına açık (29 Kasım 2026).',
     },
   },
   {
@@ -180,7 +176,7 @@ const duraklar = [
       'Hasta görüntüsü, hasta yorumu, öncesi ve sonrası ya da reklam yok; yalnız bilgilendirme.',
       'Her video yayından önce onayınıza gelir; onaylamadığınız video paylaşılmaz.',
     ],
-    kanit: { hekim: 'ayse-gul-aydin', tur: 'soz', metin: '', not: '' },
+    kanit: { hekim: 'ayse-gul-aydin', cumle: 'son', olcum: '' },
   },
 ] as const;
 
@@ -287,6 +283,12 @@ const hekimler = [
 }));
 const formSozu = hekimler[0];
 const hekimBul = (kimlik: string) => hekimler.find((h) => h.kimlik === kimlik)!;
+/** Kayıtlı sözün ilk cümlesi, son cümlesi ya da tamamı. Cümleler olduğu gibi alınır. */
+const sozBolumu = (soz: string, cumle: 'ilk' | 'son' | 'tam') => {
+  const cumleler = soz.match(/[^.!?]+[.!?]+/g)?.map((c) => c.trim()) ?? [soz];
+  if (cumle === 'tam' || cumleler.length < 2) return soz;
+  return cumle === 'ilk' ? cumleler[0] : cumleler.slice(1).join(' ');
+};
 
 const adimlar = [
   { ad: 'Tanışma görüşmesi', metin: 'Yaklaşık 20 dakika. Uzmanlığınızı, çalıştığınız yeri ve beklentinizi dinleriz; telefonla ya da görüntülü.' },
@@ -515,7 +517,7 @@ const sorular = [
     </div>
   </section>
 
-  <!-- Hizmetler: solda ne yaptığımız, sağda sahne ve hekim -->
+  <!-- Hizmetler: solda ne yaptığımız, sağda o işi birlikte yürüttüğümüz hekimin sözü -->
   <section class="bolum bolum--beyaz sg-isler" id="hizmetler">
     <div class="sarici">
       <div class="bolum-ust">
@@ -548,193 +550,27 @@ const sorular = [
                   </ul>
                 </div>
 
-                <div class="sg-is__yan">
-                  <div class="sg-sahne" aria-hidden="true" data-sahne>
-
-                    {d.kimlik === 'seo' && (
-                      <div class="sg-sh sg-sh--seo">
-                        <p class="sg-sh__cubuk">
-                          <Ikon ad="magnifying-glass" boyut={16} />
-                          <span class="sg-yaz" style="--g:150;--harf:24">kardiyoloji uzmanı izmir</span>
-                        </p>
-                        <div class="sg-sonuc sg-sonuc--bos sg-gir" style="--g:900">
-                          <i style="width:34%" />
-                          <i style="width:78%" />
-                          <i style="width:92%" />
-                        </div>
-                        <div class="sg-sonuc sg-sonuc--siz sg-gir" style="--g:1100">
-                          <p class="sg-sonuc__adres">siteniz.com</p>
-                          <p class="sg-sonuc__baslik">Uzm. Dr. Adınız Soyadınız | Kardiyoloji Uzmanı, İzmir</p>
-                          <p class="sg-sonuc__ozet">
-                            <span class="sg-sil" style="--g:1900">Özel hastane, eski randevu numarası</span>
-                            <span class="sg-ekle sg-gir" style="--g:2500">Muayenehane: Alsancak, İzmir. Randevu için arayın.</span>
-                          </p>
-                        </div>
-                        <div class="sg-sonuc sg-sonuc--bos sg-gir" style="--g:1300">
-                          <i style="width:28%" />
-                          <i style="width:66%" />
-                          <i style="width:84%" />
-                        </div>
-                        <p class="sg-sh__etiket sg-gir" style="--g:3100">
-                          <Ikon ad="check" boyut={14} />
-                          Doğru sayfa, güncel bilgi
-                        </p>
-                      </div>
-                    )}
-                    {d.kimlik === 'harita' && (
-                      <div class="sg-sh sg-sh--harita">
-                        <div class="sg-harita">
-                          <span class="sg-harita__igne sg-dus" style="--g:350">
-                            <Ikon ad="map-pin" boyut={34} />
-                          </span>
-                          <span class="sg-harita__golge sg-gir" style="--g:700" />
-                        </div>
-                        <div class="sg-kayit sg-gir" style="--g:800">
-                          <p class="sg-kayit__ad">Adınız Soyadınız Muayenehanesi</p>
-                          <p class="sg-kayit__brans">Kardiyoloji uzmanı</p>
-                          <dl class="sg-kayit__bilgi">
-                            <div>
-                              <dt>Adres</dt>
-                              <dd>Alsancak, İzmir</dd>
-                            </div>
-                            <div>
-                              <dt>Cumartesi</dt>
-                              <dd>
-                                <span class="sg-sil" style="--g:1700">Açık</span>
-                                <span class="sg-ekle sg-gir" style="--g:2200">Kapalı</span>
-                              </dd>
-                            </div>
-                            <div>
-                              <dt>Hafta içi</dt>
-                              <dd>09.00 - 18.00</dd>
-                            </div>
-                          </dl>
-                          <p class="sg-kayit__dugmeler">
-                            <span>
-                              <Ikon ad="phone" boyut={14} />
-                              Ara
-                            </span>
-                            <span>
-                              <Ikon ad="map-pin" boyut={14} />
-                              Yol tarifi
-                            </span>
-                          </p>
-                        </div>
-                        <p class="sg-sh__etiket sg-gir" style="--g:2800">
-                          <Ikon ad="check" boyut={14} />
-                          Sitenizle aynı bilgi
-                        </p>
-                      </div>
-                    )}
-                    {d.kimlik === 'web' && (
-                      <div class="sg-sh sg-sh--web">
-                        <div class="sg-tel">
-                          <p class="sg-tel__adres sg-gir" style="--g:150">siteniz.com</p>
-                          <p class="sg-tel__ad sg-gir" style="--g:450">Uzm. Dr. Adınız Soyadınız</p>
-                          <p class="sg-tel__brans sg-gir" style="--g:650">Kardiyoloji uzmanı</p>
-                          <p class="sg-tel__yer sg-gir" style="--g:850">
-                            <Ikon ad="map-pin" boyut={13} />
-                            Alsancak, İzmir
-                          </p>
-                          <p class="sg-tel__randevu sg-gir" style="--g:1150">
-                            <Ikon ad="phone" boyut={14} />
-                            Randevu için arayın
-                          </p>
-                          <div class="sg-tel__satirlar sg-gir" style="--g:1450">
-                            <i style="width:88%" />
-                            <i style="width:96%" />
-                            <i style="width:62%" />
-                          </div>
-                        </div>
-                        <ul class="sg-web__notlar">
-                          <li class="sg-gir" style="--g:1700">Uzmanlık ilk satırda</li>
-                          <li class="sg-gir" style="--g:1950">Muayene yeri görünür</li>
-                          <li class="sg-gir" style="--g:2200">Randevu tek dokunuşta</li>
-                        </ul>
-                      </div>
-                    )}
-                    {d.kimlik === 'instagram' && (
-                      <div class="sg-sh sg-sh--reels">
-                        <div class="sg-reel">
-                          <p class="sg-reel__ust sg-gir" style="--g:200">Reels</p>
-                          <p class="sg-reel__baslik sg-gir" style="--g:500">İlk muayeneye gelirken yanınızda neler olmalı?</p>
-                          <p class="sg-reel__kim sg-gir" style="--g:800">Uzm. Dr. Adınız Soyadınız</p>
-                          <i class="sg-reel__ilerleme" />
-                        </div>
-                        <ol class="sg-reel__adimlar">
-                          <li class="sg-gir" style="--g:1000">
-                            <span>Siz</span>Konuyu anlatırsınız
-                          </li>
-                          <li class="sg-gir" style="--g:1500">
-                            <span>Biz</span>Senaryo, kurgu, kapak
-                          </li>
-                          <li class="sg-gir" style="--g:2000">
-                            <span>Siz</span>Onaylarsınız
-                          </li>
-                          <li class="sg-reel__son sg-gir" style="--g:2600">
-                            <Ikon ad="check" boyut={14} />
-                            Paylaşılır
-                          </li>
-                        </ol>
-                      </div>
-                    )}
-                    {d.kimlik === 'yapay-zeka' && (
-                      <div class="sg-sh sg-sh--yz">
-                        <p class="sg-yz__soru sg-gir" style="--g:200">İzmir’de kardiyoloji uzmanı önerir misin?</p>
-                        <div class="sg-yz__yanit sg-gir" style="--g:900">
-                          <div class="sg-yz__satirlar">
-                            <i style="width:92%" />
-                            <i style="width:70%" />
-                          </div>
-                          <p>
-                            Uzm. Dr. Adınız Soyadınız,
-                            <span class="sg-sil" style="--g:1900">Bornova’daki hastanede</span>
-                            <span class="sg-ekle sg-gir" style="--g:2500">Alsancak’taki muayenehanesinde</span>
-                            hasta kabul ediyor.
-                          </p>
-                          <p class="sg-yz__kaynak sg-gir" style="--g:3000">
-                            <Ikon ad="link-simple" boyut={13} />
-                            Kaynak: siteniz.com
-                          </p>
-                        </div>
-                        <p class="sg-sh__etiket sg-gir" style="--g:3400">
-                          <Ikon ad="check" boyut={14} />
-                          Yanlış bilgi kaynağında düzeltilir
-                        </p>
-                      </div>
-                    )}
-                    <span class="sg-sh__temsili">Temsili</span>
-                  </div>
-
-                  <figure class:list={['sg-kanit', !h.foto && 'sg-kanit--fotosuz']} data-gir>
+                <figure class="sg-kanit" data-gir>
+                  <blockquote class="sg-kanit__soz">
+                    <p>{sozBolumu(h.soz, d.kanit.cumle)}</p>
+                  </blockquote>
+                  <figcaption class="sg-kanit__kim">
                     {h.foto ? (
-                      <div class="sg-kanit__foto">
-                        <Gorsel src={h.foto} alt={h.fotoAlt} sizes="6rem" genislikler={[120, 180, 240, 360]} kalite={70} />
-                      </div>
+                      <span class="sg-kanit__foto">
+                        <Gorsel src={h.foto} alt={h.fotoAlt} sizes="4rem" genislikler={[96, 144, 192, 288]} kalite={72} />
+                      </span>
                     ) : (
                       h.logo && <img class="sg-kanit__logo" src={h.logo.src} width={h.logo.width} height={h.logo.height} alt="" loading="lazy" decoding="async" />
                     )}
-                    <figcaption class="sg-kanit__kim">
+                    <span class="sg-kanit__ad">
                       <strong>{h.ad}</strong>
                       <span>
                         {h.brans}, {h.il}
                       </span>
-                    </figcaption>
-                    {d.kanit.tur === 'soz' ? (
-                      <blockquote class="sg-kanit__soz">
-                        <p>“{h.soz}”</p>
-                      </blockquote>
-                    ) : (
-                      <div class="sg-kanit__olcum">
-                        <p class="sg-kanit__sonuc">
-                          <span>Bugün</span>
-                          {d.kanit.metin}
-                        </p>
-                        <p class="mikro">{d.kanit.not}</p>
-                      </div>
-                    )}
-                  </figure>
-                </div>
+                    </span>
+                  </figcaption>
+                  {d.kanit.olcum && <p class="mikro sg-kanit__olcum">{d.kanit.olcum}</p>}
+                </figure>
               </li>
             );
           })
@@ -1508,7 +1344,7 @@ const sorular = [
     }
   }
 
-  /* ---- İşler: solda ne yaptığımız, sağda sahne ve hekim ---------------------------- */
+  /* ---- İşler: solda ne yaptığımız, sağda hekimin sözü ------------------------------ */
   .sg-isler__liste {
     display: grid;
     margin: 0;
@@ -1570,45 +1406,53 @@ const sorular = [
     gap: 0.7rem;
     margin-block-start: 0.2rem;
   }
-  .sg-is__yan {
-    display: grid;
-    gap: clamp(0.9rem, 1.6vw, 1.25rem);
-    min-width: 0;
-  }
-  .sg-sahne {
-    position: relative;
-    container-type: inline-size;
-    padding-inline-end: 0.45rem;
-  }
-  .sg-isler__alt {
-    margin-block-start: clamp(2.25rem, 4vw, 3.25rem);
-  }
-
-  /* Kanıt: o işi birlikte yürüttüğümüz hekim, şehri ve bugünkü durum ya da kendi sözü. */
+  /* Yorum kartı: hekimin kayıtlı sözü büyük, adı ve branşı altında küçük. */
   .sg-kanit {
+    align-self: center;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: 'foto kim' 'govde govde';
-    align-items: center;
-    column-gap: 1rem;
-    row-gap: 0.85rem;
-    margin: 0 0.45rem 0 0;
-    padding: clamp(1rem, 1.8vw, 1.3rem);
+    gap: clamp(1.1rem, 2vw, 1.6rem);
+    min-width: 0;
+    margin: 0;
+    padding: clamp(1.4rem, 3vw, 2.5rem);
     background: var(--kagit);
     border-radius: var(--kose);
-    box-shadow: inset 3px 0 0 var(--kirmizi);
   }
-  .sg-kanit--fotosuz {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'foto' 'kim' 'govde';
-    row-gap: 0.6rem;
+  .sg-kanit__soz {
+    margin: 0;
+  }
+  .sg-kanit__soz::before {
+    content: '“';
+    display: block;
+    height: 0.5em;
+    font-family: var(--yazi-baslik);
+    font-size: clamp(3.4rem, 2.6rem + 3vw, 5rem);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--kirmizi);
+  }
+  .sg-kanit__soz p {
+    font-family: var(--yazi-baslik);
+    font-size: clamp(1.38rem, 1.12rem + 1.15vw, 1.95rem);
+    font-weight: 600;
+    font-stretch: 90%;
+    letter-spacing: -0.018em;
+    line-height: 1.22;
+    color: var(--murekkep);
+    text-wrap: pretty;
+  }
+  .sg-kanit__kim {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding-block-start: clamp(0.9rem, 1.6vw, 1.2rem);
+    border-block-start: 1px solid var(--cizgi-koyu);
   }
   .sg-kanit__foto {
-    grid-area: foto;
-    width: 5.25rem;
-    height: 5.25rem;
+    flex: none;
+    width: 3.5rem;
+    height: 3.5rem;
     overflow: hidden;
-    border-radius: var(--kose);
+    border-radius: 50%;
     background: var(--murekkep);
   }
   .sg-kanit__foto picture,
@@ -1619,69 +1463,30 @@ const sorular = [
   }
   .sg-kanit__foto img {
     object-fit: cover;
-    object-position: 50% 16%;
+    object-position: 50% 14%;
   }
   .sg-kanit__logo {
-    grid-area: foto;
-    justify-self: start;
+    flex: none;
     width: auto;
-    height: 1.7rem;
+    height: 1.6rem;
     opacity: 0.9;
   }
-  .sg-kanit__kim {
-    grid-area: kim;
+  .sg-kanit__ad {
     display: grid;
-    gap: 0.1rem;
+    gap: 0.05rem;
     font-size: var(--b-kucuk);
     line-height: 1.35;
     color: var(--murekkep-2);
   }
-  .sg-kanit__kim strong {
+  .sg-kanit__ad strong {
     font-family: var(--yazi-baslik);
-    font-size: 1.14rem;
-    font-weight: 670;
-    font-stretch: 92%;
-    letter-spacing: -0.012em;
-    line-height: 1.2;
-    color: var(--murekkep);
-  }
-  .sg-kanit__soz,
-  .sg-kanit__olcum {
-    grid-area: govde;
-    margin: 0;
-  }
-  .sg-kanit__soz p {
-    font-size: clamp(1.02rem, 0.99rem + 0.16vw, 1.1rem);
-    line-height: 1.5;
-    color: var(--murekkep);
-  }
-  .sg-kanit__olcum {
-    display: grid;
-    gap: 0.35rem;
-  }
-  .sg-kanit__sonuc {
-    font-family: var(--yazi-baslik);
-    font-size: clamp(1.08rem, 1.02rem + 0.3vw, 1.24rem);
-    font-weight: 620;
-    font-stretch: 93%;
-    letter-spacing: -0.01em;
-    line-height: 1.28;
-    color: var(--murekkep);
-  }
-  .sg-kanit__sonuc span {
-    display: inline-block;
-    margin-inline-end: 0.5em;
-    padding: 0.3em 0.55em 0.34em;
-    border-radius: 2px;
-    background: var(--murekkep);
-    color: var(--beyaz);
-    font-size: 0.72em;
+    font-size: 1rem;
     font-weight: 650;
-    letter-spacing: 0.01em;
-    line-height: 1;
-    vertical-align: 0.12em;
+    font-stretch: 94%;
+    color: var(--murekkep);
   }
-  .sg-kanit__olcum .mikro {
+  .sg-kanit__olcum {
+    margin-block-start: -0.35rem;
     color: var(--ikincil);
   }
   @media (max-width: 55.99rem) {
@@ -1710,439 +1515,6 @@ const sorular = [
   .sg-ajans__alt .ok-bag {
     min-height: 2.75rem;
     align-items: center;
-  }
-
-  /* ---- Sahneler (temsili arayüzler) ---------------------------------------------- */
-  .sg-sh {
-    position: relative;
-    display: grid;
-    align-content: start;
-    gap: 0.75em;
-    padding: 1.15em 1.15em 2.6em;
-    background: var(--kagit);
-    border: 1.5px solid var(--murekkep);
-    border-radius: var(--kose);
-    box-shadow: 0.45rem 0.45rem 0 var(--mavi-acik);
-    font-size: clamp(0.78rem, 3.25cqw, 1.05rem);
-    line-height: 1.35;
-    color: var(--murekkep);
-    overflow: hidden;
-  }
-  .sg-sh p,
-  .sg-sh dl,
-  .sg-sh dd,
-  .sg-sh ul,
-  .sg-sh ol {
-    margin: 0;
-  }
-  .sg-sh ul,
-  .sg-sh ol {
-    padding: 0;
-    list-style: none;
-  }
-  .sg-sh i {
-    display: block;
-    height: 0.55em;
-    border-radius: 2px;
-    background: rgb(16 28 57 / 0.12);
-  }
-  .sg-sh__temsili {
-    position: absolute;
-    inset: auto 1.35rem 0.75rem auto;
-    font-family: var(--yazi-baslik);
-    font-size: 0.6875rem;
-    font-weight: 620;
-    letter-spacing: 0.02em;
-    color: var(--ikincil);
-  }
-  .sg-sh__cubuk {
-    display: flex;
-    align-items: center;
-    gap: 0.55em;
-    height: 2.6em;
-    padding-inline: 0.85em;
-    background: var(--beyaz);
-    border: 1.5px solid var(--murekkep);
-    border-radius: 999px;
-    font-family: var(--yazi-baslik);
-    font-weight: 560;
-    font-stretch: 94%;
-  }
-  .sg-sh__cubuk svg {
-    flex: none;
-    color: var(--mavi);
-  }
-  .sg-sh__etiket {
-    justify-self: start;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4em;
-    padding: 0.42em 0.7em 0.46em;
-    border-radius: 2px;
-    background: var(--murekkep);
-    color: var(--beyaz);
-    font-family: var(--yazi-baslik);
-    font-size: 0.86em;
-    font-weight: 640;
-    line-height: 1;
-  }
-  .sg-sil {
-    color: var(--ikincil);
-    background: linear-gradient(var(--kirmizi), var(--kirmizi)) no-repeat 0 56% / 100% 2px;
-  }
-  .sg-ekle {
-    font-weight: 650;
-    color: var(--mavi-koyu);
-  }
-  .sg-yaz {
-    display: inline-block;
-    white-space: nowrap;
-  }
-
-  /* Arama sonucu */
-  .sg-sonuc {
-    display: grid;
-    gap: 0.5em;
-    padding: 0.85em 0.95em;
-    border-radius: var(--kose);
-  }
-  .sg-sonuc--bos {
-    opacity: 0.7;
-  }
-  .sg-sonuc--bos i:first-child {
-    height: 0.45em;
-  }
-  .sg-sonuc--bos i:nth-child(2) {
-    height: 0.8em;
-    background: rgb(23 61 166 / 0.2);
-  }
-  .sg-sonuc--siz {
-    gap: 0.25em;
-    background: var(--beyaz);
-    box-shadow:
-      0 0 0 1.5px var(--murekkep),
-      0.3rem 0.3rem 0 rgb(23 61 166 / 0.18);
-  }
-  .sg-sonuc__adres {
-    font-size: 0.82em;
-    color: var(--ikincil);
-  }
-  .sg-sonuc__baslik {
-    font-family: var(--yazi-baslik);
-    font-size: 1.12em;
-    font-weight: 650;
-    font-stretch: 92%;
-    letter-spacing: -0.012em;
-    line-height: 1.18;
-    color: var(--mavi);
-  }
-  .sg-sonuc__ozet {
-    display: grid;
-    gap: 0.15em;
-    justify-items: start;
-    font-size: 0.94em;
-  }
-
-  /* Harita */
-  .sg-sh--harita {
-    padding: 0;
-    gap: 0;
-    background: var(--beyaz);
-  }
-  .sg-harita {
-    position: relative;
-    height: 11.5em;
-    background:
-      linear-gradient(118deg, transparent 46%, var(--beyaz) 46%, var(--beyaz) 50.5%, transparent 50.5%),
-      linear-gradient(28deg, transparent 58%, var(--beyaz) 58%, var(--beyaz) 61.5%, transparent 61.5%),
-      linear-gradient(90deg, transparent 22%, var(--beyaz) 22%, var(--beyaz) 24.6%, transparent 24.6%, transparent 76%, var(--beyaz) 76%, var(--beyaz) 78.4%, transparent 78.4%),
-      linear-gradient(0deg, transparent 30%, var(--beyaz) 30%, var(--beyaz) 34%, transparent 34%),
-      #d8e2f6;
-    border-block-end: 1.5px solid var(--murekkep);
-  }
-  .sg-harita__igne {
-    position: absolute;
-    left: 50%;
-    top: 22%;
-    margin-inline-start: -1.1em;
-    color: var(--kirmizi);
-  }
-  .sg-harita__igne svg {
-    width: 2.6em;
-    height: 2.6em;
-    filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.7));
-  }
-  .sg-harita__golge {
-    position: absolute;
-    left: 50%;
-    top: calc(22% + 2.5em);
-    width: 1.3em;
-    height: 0.36em;
-    margin-inline-start: -0.45em;
-    border-radius: 50%;
-    background: rgb(16 28 57 / 0.28);
-  }
-  .sg-kayit {
-    display: grid;
-    gap: 0.5em;
-    padding: 1em 1.15em 1.15em;
-  }
-  .sg-kayit__ad {
-    font-family: var(--yazi-baslik);
-    font-size: 1.16em;
-    font-weight: 670;
-    font-stretch: 92%;
-    letter-spacing: -0.012em;
-    line-height: 1.15;
-  }
-  .sg-kayit__brans {
-    margin-block-start: -0.3em;
-    font-size: 0.92em;
-    color: var(--ikincil);
-  }
-  .sg-kayit__bilgi {
-    display: grid;
-    gap: 0;
-    border-block: 1px solid var(--cizgi);
-  }
-  .sg-kayit__bilgi div {
-    display: grid;
-    grid-template-columns: 6.2em minmax(0, 1fr);
-    gap: 0.6em;
-    padding-block: 0.42em;
-  }
-  .sg-kayit__bilgi div + div {
-    border-block-start: 1px solid var(--cizgi);
-  }
-  .sg-kayit__bilgi dt {
-    color: var(--ikincil);
-  }
-  .sg-kayit__bilgi dd {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5em;
-    font-weight: 600;
-  }
-  .sg-kayit__dugmeler {
-    display: flex;
-    gap: 0.5em;
-  }
-  .sg-kayit__dugmeler span {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4em;
-    height: 2.2em;
-    padding-inline: 0.85em;
-    border: 1.5px solid var(--murekkep);
-    border-radius: 999px;
-    font-family: var(--yazi-baslik);
-    font-size: 0.9em;
-    font-weight: 620;
-  }
-  .sg-kayit__dugmeler span:first-child {
-    background: var(--murekkep);
-    color: var(--beyaz);
-  }
-  .sg-sh--harita .sg-sh__etiket {
-    margin: 0 1.15em 2.6em;
-  }
-
-  /* Web sitesi: telefon ekranı */
-  .sg-sh--web,
-  .sg-sh--reels {
-    grid-template-columns: minmax(0, 13.5em) minmax(0, 1fr);
-    align-items: center;
-    align-content: center;
-    column-gap: 1.3em;
-  }
-  .sg-tel,
-  .sg-reel {
-    display: grid;
-    align-content: start;
-    gap: 0.55em;
-    min-height: 19.5em;
-    padding: 1em 0.9em;
-    background: var(--beyaz);
-    border: 1.5px solid var(--murekkep);
-    border-radius: 1.3em;
-    box-shadow: 0.3rem 0.3rem 0 rgb(23 61 166 / 0.18);
-  }
-  .sg-tel__adres {
-    justify-self: center;
-    padding: 0.25em 0.9em;
-    margin-block-end: 0.5em;
-    border-radius: 999px;
-    background: var(--kagit);
-    font-size: 0.78em;
-    color: var(--ikincil);
-  }
-  .sg-tel__ad {
-    font-family: var(--yazi-baslik);
-    font-size: 1.22em;
-    font-weight: 700;
-    font-stretch: 88%;
-    letter-spacing: -0.02em;
-    line-height: 1.08;
-  }
-  .sg-tel__brans {
-    font-weight: 650;
-    color: var(--mavi);
-  }
-  .sg-tel__yer {
-    display: flex;
-    align-items: center;
-    gap: 0.3em;
-    font-size: 0.9em;
-    color: var(--murekkep-2);
-  }
-  .sg-tel__randevu {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.45em;
-    height: 2.7em;
-    margin-block: 0.45em 0.35em;
-    border-radius: var(--kose);
-    background: var(--kirmizi);
-    color: var(--beyaz);
-    font-family: var(--yazi-baslik);
-    font-size: 0.94em;
-    font-weight: 640;
-    box-shadow: 0.2em 0.2em 0 var(--murekkep);
-  }
-  .sg-tel__satirlar {
-    display: grid;
-    gap: 0.55em;
-    margin-block-start: 0.4em;
-  }
-  .sg-web__notlar,
-  .sg-reel__adimlar {
-    display: grid;
-    gap: 0.75em;
-  }
-  .sg-web__notlar li {
-    position: relative;
-    padding-inline-start: 1.55em;
-    font-family: var(--yazi-baslik);
-    font-weight: 630;
-    font-stretch: 94%;
-    line-height: 1.2;
-  }
-  .sg-web__notlar li::before {
-    content: '';
-    position: absolute;
-    left: 0.1em;
-    top: 0.22em;
-    width: 0.8em;
-    height: 0.42em;
-    border-left: 2.5px solid var(--kirmizi);
-    border-bottom: 2.5px solid var(--kirmizi);
-    transform: rotate(-48deg);
-    transform-origin: left bottom;
-  }
-
-  /* Reels */
-  .sg-reel {
-    position: relative;
-    align-content: end;
-    gap: 0.5em;
-    background: linear-gradient(170deg, var(--sg-gok, #14337f), #1f4bb0);
-    color: var(--beyaz);
-    overflow: hidden;
-  }
-  .sg-reel__ust {
-    position: absolute;
-    inset: 1em auto auto 0.9em;
-    padding: 0.28em 0.6em 0.32em;
-    border-radius: 2px;
-    background: var(--beyaz);
-    color: var(--murekkep);
-    font-family: var(--yazi-baslik);
-    font-size: 0.74em;
-    font-weight: 660;
-    line-height: 1;
-  }
-  .sg-reel__baslik {
-    font-family: var(--yazi-baslik);
-    font-size: 1.36em;
-    font-weight: 720;
-    font-stretch: 86%;
-    letter-spacing: -0.022em;
-    line-height: 1.04;
-  }
-  .sg-reel__kim {
-    font-size: 0.84em;
-    color: rgb(255 255 255 / 0.82);
-  }
-  .sg-sh .sg-reel__ilerleme {
-    height: 3px;
-    margin-block-start: 0.5em;
-    background: var(--beyaz);
-    transform-origin: left;
-  }
-  .sg-reel__adimlar li {
-    display: grid;
-    gap: 0.1em;
-    font-family: var(--yazi-baslik);
-    font-weight: 630;
-    font-stretch: 94%;
-    line-height: 1.2;
-  }
-  .sg-reel__adimlar span {
-    font-size: 0.74em;
-    font-weight: 660;
-    letter-spacing: 0.02em;
-    color: var(--mavi);
-  }
-  .sg-reel__adimlar .sg-reel__son {
-    justify-self: start;
-    display: inline-flex;
-    grid-auto-flow: column;
-    align-items: center;
-    gap: 0.4em;
-    padding: 0.42em 0.7em 0.46em;
-    border-radius: 2px;
-    background: var(--murekkep);
-    color: var(--beyaz);
-    font-size: 0.86em;
-    line-height: 1;
-  }
-
-  /* Yapay zekâ yanıtı */
-  .sg-yz__soru {
-    justify-self: end;
-    max-width: 82%;
-    padding: 0.7em 0.95em;
-    border-radius: 1em 1em 0.2em 1em;
-    background: var(--murekkep);
-    color: var(--beyaz);
-    font-weight: 600;
-  }
-  .sg-yz__yanit {
-    justify-self: start;
-    display: grid;
-    gap: 0.7em;
-    max-width: 92%;
-    padding: 0.95em 1.05em;
-    border-radius: 1em 1em 1em 0.2em;
-    background: var(--beyaz);
-    box-shadow: 0 0 0 1.5px var(--murekkep);
-  }
-  .sg-yz__satirlar {
-    display: grid;
-    gap: 0.5em;
-  }
-  .sg-yz__kaynak {
-    justify-self: start;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35em;
-    padding: 0.3em 0.65em;
-    border-radius: 999px;
-    background: var(--mavi-acik);
-    color: var(--mavi-koyu);
-    font-size: 0.84em;
-    font-weight: 620;
   }
 
   /* ---- Hekimler ------------------------------------------------------------------ */
@@ -2744,29 +2116,6 @@ const sorular = [
       background-size: 0% var(--sg-kalinlik, 2px);
     }
   }
-  @keyframes sg-yaz {
-    from {
-      clip-path: inset(0 100% 0 0);
-    }
-  }
-  @keyframes sg-dus {
-    0% {
-      opacity: 0;
-      transform: translateY(-160%);
-    }
-    62% {
-      opacity: 1;
-      transform: translateY(6%);
-    }
-    100% {
-      transform: none;
-    }
-  }
-  @keyframes sg-uza {
-    from {
-      transform: scaleX(0);
-    }
-  }
   @keyframes sg-kalem {
     from {
       stroke-dashoffset: 1;
@@ -2814,39 +2163,6 @@ const sorular = [
     }
     .js .sg-kapak__gorsel img {
       animation: sg-oturt 1600ms var(--sg-hizli) both;
-    }
-
-    /* Sahneler: görünüme girene kadar boş bekler, girince bir kez oynar. */
-    .js [data-sahne]:not([data-oyna]) :is(.sg-gir, .sg-dus) {
-      opacity: 0;
-    }
-    .js [data-sahne]:not([data-oyna]) .sg-sil {
-      background-size: 0% 2px;
-    }
-    .js [data-sahne]:not([data-oyna]) .sg-yaz {
-      clip-path: inset(0 100% 0 0);
-    }
-    .js [data-sahne]:not([data-oyna]) .sg-reel__ilerleme {
-      transform: scaleX(0);
-    }
-    [data-oyna] .sg-gir {
-      animation: sg-gir 460ms var(--sg-hizli) both;
-      animation-delay: calc(var(--g, 0) * 1ms);
-    }
-    [data-oyna] .sg-sil {
-      animation: sg-ciz 420ms cubic-bezier(0.55, 0.1, 0.25, 1) both;
-      animation-delay: calc(var(--g, 0) * 1ms);
-    }
-    [data-oyna] .sg-yaz {
-      animation: sg-yaz calc(var(--harf, 20) * 34ms) steps(var(--harf, 20)) both;
-      animation-delay: calc(var(--g, 0) * 1ms);
-    }
-    [data-oyna] .sg-dus {
-      animation: sg-dus 620ms cubic-bezier(0.3, 0.9, 0.3, 1) both;
-      animation-delay: calc(var(--g, 0) * 1ms);
-    }
-    [data-oyna] .sg-reel__ilerleme {
-      animation: sg-uza 6s linear 900ms both;
     }
 
     /* Taslak: satırlar sırayla çizilir, not ardından gelir, en sonda onay işareti atılır. */
