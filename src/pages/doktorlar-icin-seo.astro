@@ -84,7 +84,8 @@ const dayanaklar = [
 ];
 
 /**
- * Beş iş: solda nasıl çalıştığımız ve sözümüz, sağda temsili sahne ve o işi birlikte yürüttüğümüz hekim.
+ * Beş iş: solda nasıl çalıştığımız, sağda temsili sahne ve o işi birlikte yürüttüğümüz hekim.
+ * Marka sahibinin isteğiyle (29 Kasım 2026) “Sözümüz” kutuları kaldırıldı; sayfada söz verme dili kullanılmaz.
  * Metinler sağlık kataloğuyla aynı çizgidedir. "kanit.tur": 'olcum' gerçek ve tarihli bir ölçümdür (OpenSEO,
  * 29 Kasım 2026: canlı Google sonuçları üç okuma, Gemini tek okuma; site kontrolü tarayıcıyla); 'soz' hekimin kayıtlı sözüdür.
  * Ölçüm cümlesi yalnız o gün görüleni söyler; sıra ya da sonuç sözü değildir.
@@ -103,7 +104,6 @@ const duraklar = [
       'Bina girişi ve bekleme salonu gibi fotoğrafları düzenleriz; hasta fotoğrafı kullanmayız.',
       'Yorum toplamaz, yazdırmaz, satın almayız.',
     ],
-    soz: 'Profili düzenli kontrol eder, değişen bilgiyi hemen güncelleriz.',
     kanit: {
       hekim: 'belda-yurtseven-tuner',
       tur: 'olcum',
@@ -124,7 +124,6 @@ const duraklar = [
       'Hastaların sorularına düzenli bilgilendirici yazılar hazırlar, onayınızla yayımlarız.',
       'Adınızla çıkan eski ve yanlış bilgileri bulur, düzeltilmesi için yol gösteririz.',
     ],
-    soz: 'Sıra garantisi vermeyiz. Hangi aramaları ölçtüğümüzü, neyi kurduğumuzu ve neyin değiştiğini her ay açıkça gösteririz.',
     kanit: { hekim: 'emre-apaydin', tur: 'soz', metin: '', not: '' },
   },
   {
@@ -140,7 +139,6 @@ const duraklar = [
       'Yanıtın dayandığı sayfaları bulur, yanlış bilgiyi kaynağında düzeltiriz.',
       'Sitenize, yapay zekânın kolayca okuyacağı açık ve kısa yanıtlar ekleriz.',
     ],
-    soz: 'Yanıtlardaki durumunuzu her ay yeniden kontrol eder, bulduğumuzu raporda gösteririz.',
     kanit: {
       hekim: 'emre-apaydin',
       tur: 'olcum',
@@ -162,7 +160,6 @@ const duraklar = [
       'Yaşlı hastanın da rahat okuyacağı bir tasarım yapar, yayından önce telefonda deneriz.',
       'Siteniz varsa önce ona bakarız; düzeltmek yeterliyse yenisini önermeyiz.',
     ],
-    soz: 'Alan adı ve site sizin adınıza olur; yönetim erişimi her zaman sizde kalır.',
     kanit: {
       hekim: 'ayse-gul-aydin',
       tur: 'olcum',
@@ -181,8 +178,8 @@ const duraklar = [
       'Haftada iki Reels videosu hazırlarız: konuyu on dakikada ya da bir sesli mesajla anlatırsınız; senaryoyu, kurguyu ve kapağı biz üstleniriz.',
       'Profil yazınızı, öne çıkan başlıklarınızı ve iletişim bağlantılarınızı düzenleriz.',
       'Hasta görüntüsü, hasta yorumu, öncesi ve sonrası ya da reklam yok; yalnız bilgilendirme.',
+      'Her video yayından önce onayınıza gelir; onaylamadığınız video paylaşılmaz.',
     ],
-    soz: 'Onayınız olmadan hiçbir video paylaşılmaz.',
     kanit: { hekim: 'ayse-gul-aydin', tur: 'soz', metin: '', not: '' },
   },
 ] as const;
@@ -313,7 +310,7 @@ const sorular = [
   {
     soru: 'Doktorlar için SEO çalışması neleri kapsar?',
     cevap:
-      'Doktorlar için SEO, sitenizin arama motorunca okunabilmesini, uzmanlık sayfalarınızın düzenini ve hekim bilginizin site ile işletme profilinde aynı olmasını kapsar. Başlıklarda ve metinlerde yalnız uzmanlık alanınızla ilgili ifadeleri kullanırız; “en iyi” gibi üstünlük bildiren sözleri yazmayız. Sıralama için söz vermiyoruz.',
+      'Doktorlar için SEO, sitenizin arama motorunca okunabilmesini, uzmanlık sayfalarınızın düzenini ve hekim bilginizin site ile işletme profilinde aynı olmasını kapsar. Başlıklarda ve metinlerde yalnız uzmanlık alanınızla ilgili ifadeleri kullanırız; “en iyi” gibi üstünlük bildiren sözleri yazmayız. Sıralama garantisi vermiyoruz.',
   },
   {
     soru: 'Tıbbi yazıları ve Reels metinlerini kim hazırlıyor?',
@@ -342,7 +339,7 @@ const sorular = [
   {
     soru: 'Sonuç garantisi veriyor musunuz?',
     cevap:
-      'Hayır. Sıralama, hasta sayısı ya da yapay zekâda anılma için söz vermiyoruz. Söz verdiğimiz şey ayrıntılı inceleme, kurallara uygun kurulum, düzenli çalışma ve açık rapordur.',
+      'Hayır. Sıralama, hasta sayısı ya da yapay zekâda anılma garantisi vermiyoruz. Yaptığımız iş ayrıntılı inceleme, kurallara uygun kurulum, düzenli çalışma ve açık rapordur.',
   },
   {
     soru: 'Site ve hesaplar kimin adına olur?',
@@ -549,10 +546,6 @@ const sorular = [
                       <li>{m}</li>
                     ))}
                   </ul>
-                  <p class="sg-is__soz">
-                    <strong>Sözümüz</strong>
-                    {d.soz}
-                  </p>
                 </div>
 
                 <div class="sg-is__yan">
@@ -1576,24 +1569,6 @@ const sorular = [
   .sg-is__maddeler {
     gap: 0.7rem;
     margin-block-start: 0.2rem;
-  }
-  .sg-is__soz {
-    display: grid;
-    gap: 0.15rem;
-    width: 100%;
-    margin-block-start: 0.3rem;
-    padding: 0.85rem 1rem;
-    border-radius: var(--kose);
-    background: var(--mavi-acik);
-    line-height: 1.42;
-    color: var(--murekkep);
-  }
-  .sg-is__soz strong {
-    font-family: var(--yazi-baslik);
-    font-size: var(--b-mikro);
-    font-weight: 650;
-    letter-spacing: 0.012em;
-    color: var(--mavi-koyu);
   }
   .sg-is__yan {
     display: grid;
