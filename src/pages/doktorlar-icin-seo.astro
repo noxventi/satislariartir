@@ -9,8 +9,9 @@
  * - Hekimlere reklam kampanyası önerilmez ve hizmet olarak sunulmaz. Tedavi iddiası, hasta yorumu, öncesi ve sonrası,
  *   fiyat, sıra ya da sonuç sözü yazılmaz. Mevzuat cümleleri sağlık kataloğuyla aynıdır (onizleme/katalog-saglik).
  * - Hekimler: Dr. Emre Apaydın, Uzm. Dr. Belda Yurtseven Tüner, Uzm. Dr. Ayşe Gül Aydın (fotoğraf ve söz izni marka
- *   sahibinde, 29 Kasım 2026). Doç. Dr. Pınar Taşdemir bu sayfada anılmaz. İlk iki söz MUSTERI_YORUMLARI kaydından
- *   kelimesi kelimesine gelir; üçüncüsü hekimin onayladığı, katalogda da kullanılan sözdür.
+ *   sahibinde, 29 Kasım 2026). Doç. Dr. Pınar Taşdemir bu sayfada anılmaz. Belda Yurtseven Tüner'in sözü
+ *   MUSTERI_YORUMLARI kaydından kelimesi kelimesine gelir; Emre Apaydın ve Ayşe Gül Aydın'ın sözleri hekimlerin
+ *   onayladığı cümlelerdir (marka sahibinin beyanı). Onaysız cümle yazılmaz.
  *   Fotoğraflar src/assets/lp-saglik/hekimler/<kimlik>.jpg dosyasından okunur; dosya yoksa hekimin logosu gösterilir.
  *   Kaynak (29 Kasım 2026, marka sahibinin onayıyla): Emre Apaydın ve Belda Yurtseven Tüner portreleri hekimlerin kendi
  *   sitelerinden, Ayşe Gül Aydın portresi daha önce hekimin sitesinden alınmış kopyadan.
@@ -254,7 +255,9 @@ const hekimler = [
     brans: 'Kulak burun boğaz',
     il: 'Ankara',
     is: 'SEO ve yapay zekâ görünürlüğü',
-    soz: kayitliSoz('emre-apaydin'),
+    // Hekimin onayladığı söz (marka sahibinin 29 Kasım 2026 beyanı: “Onayladı, yaz”). Sitenin öteki sayfalarındaki kayıtlı
+    // sözü (MUSTERI_YORUMLARI) değişmedi; bu cümle yalnız bu sayfada kullanılır.
+    soz: 'Google’da neredeyse hiç görünmüyorduk. Üç aylık çalışmanın sonunda hedeflediğimiz aramalarda üst sıralarda görünmeye başladık.',
     fotoAlt: 'Dr. Emre Apaydın, muayenehanesinde',
   },
   {
@@ -649,7 +652,10 @@ const sorular = [
           ))
         }
       </ul>
-      <p class="mikro sg-hekimler__not">Sözler, hekimlerin çalışmamız hakkındaki kendi ifadeleridir; hasta yorumu değildir.</p>
+      <p class="mikro sg-hekimler__not">
+        Sözler, hekimlerin çalışmamız hakkındaki kendi ifadeleridir; hasta yorumu değildir. Sonuçlar branşa ve şehre göre değişir;
+        sıralama garantisi vermiyoruz.
+      </p>
     </div>
   </section>
 
