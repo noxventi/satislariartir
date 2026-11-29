@@ -21,6 +21,8 @@ export default defineConfig({
   redirects: {
     '/rehberler': '/blog',
     '/rehberler/[slug]': '/blog/[slug]',
+    // Sağlık açılış sayfasının ilk adresi (29 Kasım 2026'da birkaç saat yayında kaldı).
+    '/lp/saglik': '/doktorlar-icin-seo',
   },
   devToolbar: { enabled: false },
   // Form gönderimleri yalnız aynı kaynaktan kabul edilir (CSRF koruması).

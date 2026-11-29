@@ -44,7 +44,7 @@ if (kimlik) {
 const taze = talep && Date.now() - Date.parse(talep.olusturma) < 20 * 60_000;
 const onay = taze ? talep : null;
 // Sağlık açılış sayfasından gelen talep: hekime reklam yazısı önerilmez, katalog ve sağlık sayfası gösterilir.
-const saglik = Boolean(onay?.sayfa?.startsWith('/lp/saglik'));
+const saglik = ['/doktorlar-icin-seo', '/lp/saglik'].some((yol) => onay?.sayfa?.startsWith(yol));
 Astro.response.headers.set('Cache-Control', 'no-store');
 
 const sonraki: Record<string, { soru: string; url: string }> = {
@@ -227,7 +227,7 @@ const calismalar = {
         event_id: kimlik,
         channel: kutu.dataset.kanal,
         campaign_status: kutu.dataset.kampanyaDurumu,
-        // Talebin gönderildiği sayfa (ör. /lp/saglik/): etiket yöneticisinde reklam açılış sayfasının dönüşümünü ayırmak için.
+        // Talebin gönderildiği sayfa (ör. /doktorlar-icin-seo/): etiket yöneticisinde reklam açılış sayfasının dönüşümünü ayırmak için.
         form_location: kutu.dataset.formSayfasi,
         page_type: 'tesekkur',
       });

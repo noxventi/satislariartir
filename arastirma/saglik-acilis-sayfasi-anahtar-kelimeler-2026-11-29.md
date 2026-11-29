@@ -2,7 +2,7 @@
 
 Kaynak: OpenSEO (`get_keyword_metrics`, iki sorgu, toplam yaklaşık 300 ifade; `research_keywords`, beş tohum).
 Türkiye, Türkçe, aylık ortalama Google arama hacmi. TBM değerleri aracın dolar cinsinden tahminidir; teklif değildir.
-Hacim dönmeyen ifadeler listeye alınmadı. Sayfa: `/lp/saglik/` (`src/pages/lp/saglik.astro`).
+Hacim dönmeyen ifadeler listeye alınmadı. Sayfa: `/doktorlar-icin-seo/` (`src/pages/doktorlar-icin-seo.astro`).
 
 Genel tablo: hekimlerin ajans ararken yazdığı ifadelerin hacmi düşük (çoğu ayda 10 ile 170 arası), niyeti yüksek.
 Geniş ifadeler (`seo ajansı`, `sosyal medya ajansı`) kalabalık ve pahalı; sağlık sözcüğüyle daraltılmadan açılmamalı.
@@ -79,7 +79,7 @@ sağlık dışı aramalar için negatif liste gerekir.
 | sağlık turizmi dijital pazarlama | 170 | 4,43 |
 | sağlık turizmi web sitesi | 30 | 3,05 |
 
-Bu kümenin hacmi öbürlerinden büyük, ama niyeti farklı (yetki belgeli kurum, yabancı dil, başka mevzuat). `/lp/saglik/`
+Bu kümenin hacmi öbürlerinden büyük, ama niyeti farklı (yetki belgeli kurum, yabancı dil, başka mevzuat). `/doktorlar-icin-seo/`
 sağlık turizmini anlatmıyor; bu aramalar için ayrı bir açılış sayfası ya da `/sektorler/saglik-turizmi/` daha doğru olur.
 `sağlık turizmi ajansı` aramasının bir bölümü hasta getiren aracı kurum arıyor olabilir.
 
@@ -101,3 +101,38 @@ doktorlar için web tasarım, hekim web sitesi, klinik web sitesi, klinik seo, s
 diş kliniği seo, klinik dijital pazarlama, sağlık dijital pazarlama, doktor dijital pazarlama, doktor instagram yönetimi,
 sağlık sosyal medya ajansı, doktor google haritalar. Araç bunlar için rakam vermedi; geniş eşlemeyle değil, öbek eşlemeyle
 küçük bütçeyle denenip arama terimleri raporuna göre karar verilebilir.
+
+## İkinci ölçüm: ajans aramayan hekimin yazdıkları (29 Kasım 2026, yaklaşık 190 ifade)
+
+Ajans arayan hekim aramaları az olduğu için, hekimin ve klinik sahibinin başka ne yazdığına bakıldı. Aylık arama, Türkiye.
+
+### Tanıtım kurallarını arayanlar (toplam yaklaşık 360)
+sağlık bakanlığı reklam yönetmeliği 110, sağlık reklam yönetmeliği 70, muayenehane tabela yönetmeliği 70, doktor reklam yasağı 50,
+doktor tabela yönetmeliği 40, sağlıkta reklam yasağı 20. Bilgi amaçlı, rekabet düşük. Sayfanın “Reklam yasak, bilgilendirmek
+serbest” bölümü bu aramaya cevap verir.
+
+### Klinik açanlar (toplam yaklaşık 1.100)
+diş kliniği açma maliyeti 320, diş kliniği açma şartları 140, muayenehane açma şartları 70, klinik açma şartları 50,
+poliklinik açma şartları 50, diş kliniği açmak 40, veteriner kliniği açmak 30, fizik tedavi merkezi açmak 20, muayenehane açmak 10.
+İsim arayanlar: poliklinik isimleri 140, diş kliniği isimleri 70, klinik isimleri 40. Logo ve kartvizit: doktor logo 210,
+diş hekimi kartvizit 140, doktor kartvizit 70. Bilgi amaçlı; önce rehber yazısı, sonra açılış sayfası daha doğru olur.
+
+### Sağlık turizmi (ilk ölçümle birlikte toplam yaklaşık 2.900)
+sağlık turizmi yetki belgesi 880, sağlık turizmi teşvikleri 170, sağlık turizmi yetki belgesi nasıl alınır 140,
+sağlık turizmi nasıl yapılır 70, medikal turizm 70, sağlık turizmi yetki belgesi şartları 40. Ayrı sayfa ister.
+
+### Komşu meslekler (toplam yaklaşık 330)
+psikolog web sitesi 90, psikolog instagram 90, diyetisyen instagram 70, diyetisyen web sitesi 50, diyetisyen reklam 20,
+veteriner web sitesi 10. Hekim değiller; sayfanın dili “hekim” üzerine kurulu, ayrı başlık gerekir.
+
+### Platform kullanan hekimler
+doktortakvimi doktor girişi 210, doktortakvimi fiyat 20. (doktortakvimi 12.100 ve doktorsitesi 6.600 hasta aramasıdır.)
+Rakip marka ifadesi; reklam metninde marka adı kullanılamaz, yalnız deneme olarak düşünülebilir.
+
+### Geniş, hekim dışı kitle ağırlıklı (bu sayfa için önerilmez)
+google yorum silme 2.400, randevu sistemi 2.400, web sitesi fiyatları 1.900, google haritalara yer ekleme 1.600,
+seo fiyatları 720, online randevu sistemi 390, sosyal medya yönetimi fiyatları 260, hasta takip programı 140.
+özel muayenehane 590 ve özel muayenehane ücretleri 390 hasta aramasıdır.
+
+### Güzellik merkezleri (hekim değil; ayrı karar)
+güzellik merkezi açma şartları 320, güzellik merkezi isimleri 210, güzellik merkezi açmak 70.

@@ -1,5 +1,5 @@
 /**
- * Sağlık açılış sayfası (/lp/saglik/) betiği. Her şey ilerletici geliştirmedir: betik çalışmasa da sayfa okunur,
+ * Sağlık açılış sayfası (/doktorlar-icin-seo/) betiği. Her şey ilerletici geliştirmedir: betik çalışmasa da sayfa okunur,
  * sahneler bitmiş hâlleriyle durur, katalog iner.
  *
  * - Üst alandaki arama kutusu: hasta aramaları sırayla yazılır. Hareket azaltma tercihinde ilk arama sabit kalır.

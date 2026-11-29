@@ -1,6 +1,7 @@
 ---
 /**
  * Reklam açılış sayfası: sağlık (hekimler, diş hekimleri, klinikler). Google Ads reklamlarının iniş noktası.
+ * Adres: /doktorlar-icin-seo/ (marka sahibinin seçimi, 29 Kasım 2026). İlk adres /lp/saglik/ idi; yönlendirmesi astro.config.mjs içinde.
  * Tek amaç başvurudur: ücretsiz ön inceleme formu (#gorusme), hazır cümleli WhatsApp ve katalog indirme.
  *
  * - noindex,follow ve site haritasında yok: "doktorlar için web sitesi ve SEO" aramasının organik sayfası
@@ -23,20 +24,20 @@
  */
 import fs from 'node:fs';
 import type { ImageMetadata } from 'astro';
-import Temel from '../../layouts/Temel.astro';
-import TalepFormu from '../../components/TalepFormu.astro';
-import Gorsel from '../../components/Gorsel.astro';
-import Isaret from '../../components/Isaret.astro';
-import Ikon from '../../components/Ikon.astro';
-import Sss from '../../components/Sss.astro';
-import { MUSTERI_YORUMLARI } from '../../data/projeler';
-import { TELEFON_BAGLANTISI, TELEFON_YAZISI, whatsappMesaji } from '../../lib/iletisim';
+import Temel from '../layouts/Temel.astro';
+import TalepFormu from '../components/TalepFormu.astro';
+import Gorsel from '../components/Gorsel.astro';
+import Isaret from '../components/Isaret.astro';
+import Ikon from '../components/Ikon.astro';
+import Sss from '../components/Sss.astro';
+import { MUSTERI_YORUMLARI } from '../data/projeler';
+import { TELEFON_BAGLANTISI, TELEFON_YAZISI, whatsappMesaji } from '../lib/iletisim';
 
-import klinik from '../../assets/lp-saglik/klinik.jpg';
-import muhur from '../../assets/lp-saglik/muhur.jpg';
-import katalogKapak from '../../assets/lp-saglik/katalog-kapak.jpg';
-import katalogKurallar from '../../assets/lp-saglik/katalog-kurallar.jpg';
-import katalogHizmet from '../../assets/lp-saglik/katalog-hizmet.jpg';
+import klinik from '../assets/lp-saglik/klinik.jpg';
+import muhur from '../assets/lp-saglik/muhur.jpg';
+import katalogKapak from '../assets/lp-saglik/katalog-kapak.jpg';
+import katalogKurallar from '../assets/lp-saglik/katalog-kurallar.jpg';
+import katalogHizmet from '../assets/lp-saglik/katalog-hizmet.jpg';
 
 const CAGRI = 'Ücretsiz ön inceleme isteyin';
 const WA_METNI = 'Merhaba, sitenizdeki sağlık sayfasından yazıyorum. Ücretsiz ön inceleme istiyorum.';
@@ -44,7 +45,7 @@ const waAdresi = whatsappMesaji(WA_METNI);
 
 // Katalog: public/ altındaki dosya. Yoksa indirme bölümü çizilmez.
 const KATALOG_YOLU = '/katalog/satislari-artir-saglik-hizmet-katalogu-2026.pdf';
-const katalogDosyasi = new URL(`../../../public${KATALOG_YOLU}`, import.meta.url);
+const katalogDosyasi = new URL(`../../public${KATALOG_YOLU}`, import.meta.url);
 const katalogVar = fs.existsSync(katalogDosyasi);
 const katalogBoyutu = katalogVar ? `${(fs.statSync(katalogDosyasi).size / 1_048_576).toFixed(1).replace('.', ',')} MB` : '';
 
@@ -246,8 +247,8 @@ const ajansDertleri = [
 ];
 
 // ---- Hekimler ---------------------------------------------------------------------------------------
-const fotograflar = import.meta.glob<{ default: ImageMetadata }>('../../assets/lp-saglik/hekimler/*.jpg', { eager: true });
-const logolar = import.meta.glob<{ default: ImageMetadata }>('../../assets/logolar/*.png', { eager: true });
+const fotograflar = import.meta.glob<{ default: ImageMetadata }>('../assets/lp-saglik/hekimler/*.jpg', { eager: true });
+const logolar = import.meta.glob<{ default: ImageMetadata }>('../assets/logolar/*.png', { eager: true });
 const kayitliSoz = (kimlik: string) => {
   const y = MUSTERI_YORUMLARI.find((x) => x.kimlik === kimlik);
   if (!y) throw new Error(`Sağlık açılış sayfası: "${kimlik}" için kayıtlı söz yok.`);
@@ -284,8 +285,8 @@ const hekimler = [
   },
 ].map((h) => ({
   ...h,
-  foto: fotograflar[`../../assets/lp-saglik/hekimler/${h.kimlik}.jpg`]?.default,
-  logo: logolar[`../../assets/logolar/${h.kimlik}.png`]?.default,
+  foto: fotograflar[`../assets/lp-saglik/hekimler/${h.kimlik}.jpg`]?.default,
+  logo: logolar[`../assets/logolar/${h.kimlik}.png`]?.default,
 }));
 const formSozu = hekimler[0];
 const hekimBul = (kimlik: string) => hekimler.find((h) => h.kimlik === kimlik)!;
@@ -1038,7 +1039,7 @@ const sorular = [
 </Temel>
 
 <script>
-  import '../../scripts/lp-saglik.ts';
+  import '../scripts/lp-saglik.ts';
 </script>
 
 <style is:global>
