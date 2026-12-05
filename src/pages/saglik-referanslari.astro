@@ -1,0 +1,1259 @@
+---
+/**
+ * Sağlık referansları. Referans isteyen hekim ve kliniklere bağlantısı doğrudan gönderilen sayfa.
+ * Adres: /saglik-referanslari/ . Şimdilik noindex ve site haritasında yok; menüye de bağlı değil (marka sahibinin kararı bekleniyor).
+ *
+ * Sıra marka sahibinin verdiği sıradır (5 Aralık 2026), değiştirilmez: Mehmet Camcı, Ayşe Gül Aydın, Necdet Çatalbaş,
+ * Sefa Gültürk, Tuncay Kocaman, Emre Apaydın, Belda Yurtseven Tüner, Abdül Hamid Güler, Oya Ertüzün Erkmen, Ebrar Sabak;
+ * en altta Pınar Este-Clinic.
+ *
+ * Düzen: bir tıp merkezinin girişindeki hekim tabelaları. Üstte bütün adlar tabela olarak durur (on bir tabela ve
+ * "sıradaki" boş tabela: 2, 3 ve 4 sütunda eksiksiz dolan on iki göz). Altında sitesi yayında olanların gerçek ekran
+ * görüntüleri gelir; her kayıt aynı düzende ve aynı büyüklükte gösterilir. Sitesi olmayanlar yalnız tabelayla gösterilir;
+ * onlar için site görüntüsü üretilmez. Vitrin tabela sırasını izler; tek fark marka sahibinin 5 Aralık 2026 isteğidir:
+ * Mehmet Camcı ve Tuncay Kocaman'ın siteleri Sefa Gültürk'ten önce gelir (VITRINDE_ONE_ALINANLAR).
+ *
+ * İçerik kuralları:
+ * - Her kayıtta yalnız doğrulanmış bilgi vardır: unvan, ad, alan, il. Bilinmeyen alan boş bırakılır (tabela o satırı çizmez).
+ * - "is" (birlikte yürütülen iş) yalnız marka sahibinin söylediği ya da sitede kayıtlı olan kapsamdır. Bilinmiyorsa yazılmaz;
+ *   ekran görüntüsü olan bir sitenin tasarımı ekibe atfedilmez. Tasarım yalnız sitenin kendi altbilgisinde ekibin imzası
+ *   varsa yazılır (5 Aralık 2026: drmehmetcamci.com, dttuncaykocaman.com, draysegulaydin.com).
+ * - Sözler: Ayşe Gül Aydın ve Emre Apaydın'ın sözleri hekimlerin onayladığı cümlelerdir (marka sahibinin beyanı; sağlık açılış
+ *   sayfasındaki hâlleriyle). Belda Yurtseven Tüner'in sözü MUSTERI_YORUMLARI kaydından kelimesi kelimesine gelir.
+ *   Başka kimse için söz yazılmaz.
+ * - Portreler sağlık açılış sayfasındaki onaylı üç fotoğraftır (src/assets/lp-saglik/hekimler/).
+ * - Ekran görüntüleri sitelerin kendisidir (EKRAN_TARIHI); yalnız ilk ekran, hasta görüntüsü ve hasta yorumu içermez.
+ * - Hasta yorumu, sonuç ya da sıra sözü, fiyat, üstünlük bildiren ifadeler ve görünürlük raporlarındaki bulgular bu sayfaya girmez.
+ */
+import type { ImageMetadata } from 'astro';
+import Temel from '../layouts/Temel.astro';
+import TalepFormu from '../components/TalepFormu.astro';
+import Gorsel from '../components/Gorsel.astro';
+import Isaret from '../components/Isaret.astro';
+import Ikon from '../components/Ikon.astro';
+import { MUSTERI_YORUMLARI } from '../data/projeler';
+import { TELEFON_BAGLANTISI, TELEFON_YAZISI, whatsappMesaji } from '../lib/iletisim';
+
+const CAGRI = 'Ücretsiz ön inceleme isteyin';
+const WA_METNI = 'Merhaba, sağlık referansları sayfanızdan yazıyorum. Ücretsiz ön inceleme istiyorum.';
+const waAdresi = whatsappMesaji(WA_METNI);
+const EKRAN_TARIHI = '5 Aralık 2026';
+const kirintilar = [
+  { ad: 'Çalışmalarımız', url: '/calismalarimiz/' },
+  { ad: 'Sağlık referansları', url: '/saglik-referanslari/' },
+];
+
+interface Referans {
+  kimlik: string;
+  /** Tabelanın üst satırı: hekimin unvanı. Klinikte "Klinik". */
+  unvan: string;
+  ad: string;
+  /** Kayıt bir klinikse: unvan adın önüne eklenmez, hekimin adı vitrinde ayrıca yazılır. */
+  klinik?: boolean;
+  hekim?: string;
+  /** Uzmanlık ya da çalışma alanı. Teyit edilmediyse yazılmaz. */
+  alan?: string;
+  /** Tabelada ve vitrinde görünen yer yazısı. */
+  yer?: string;
+  /** Sayım için iller. */
+  iller?: string[];
+  /** Yayındaki sitesi. Ekran görüntüsü varsa vitrine girer. */
+  alanAdi?: string;
+  /** Birlikte yürütülen iş, okunacağı hâliyle. Yalnız doğrulanmış kapsam. */
+  is?: string;
+  soz?: string;
+}
+
+const kayitliSoz = (kimlik: string) => {
+  const y = MUSTERI_YORUMLARI.find((x) => x.kimlik === kimlik);
+  if (!y) throw new Error(`Sağlık referansları: "${kimlik}" için kayıtlı söz yok.`);
+  return y.soz;
+};
+
+const REFERANSLAR: Referans[] = [
+  // Alan ve şehir hekimin kendi sitesinden (drmehmetcamci.com: iç hastalıkları ve gastroenteroloji uzmanı, Yenişehir, Mersin).
+  {
+    kimlik: 'mehmet-camci',
+    unvan: 'Uzm. Dr.',
+    ad: 'Mehmet Camcı',
+    alan: 'Gastroenteroloji',
+    yer: 'Mersin',
+    iller: ['Mersin'],
+    alanAdi: 'drmehmetcamci.com',
+    is: 'Web sitesi tasarımı',
+  },
+  {
+    kimlik: 'ayse-gul-aydin',
+    unvan: 'Uzm. Dr.',
+    ad: 'Ayşe Gül Aydın',
+    alan: 'Psikiyatri',
+    yer: 'Bursa',
+    iller: ['Bursa'],
+    alanAdi: 'draysegulaydin.com',
+    is: 'Web sitesi, SEO ve Instagram',
+    soz: 'Web sitem, SEO ve Instagram tarafında birlikte çalışıyoruz. Her konuda çok hızlı ve etkili çözümler sundular; süreci baştan sona profesyonelce yürütüyorlar.',
+  },
+  {
+    kimlik: 'necdet-catalbas',
+    unvan: 'Uzm. Dr.',
+    ad: 'Necdet Çatalbaş',
+    alan: 'Fiziksel tıp ve rehabilitasyon',
+    yer: 'Karabük',
+    iller: ['Karabük'],
+    alanAdi: 'necdetcatalbas.com',
+  },
+  {
+    kimlik: 'sefa-gulturk',
+    unvan: 'Prof. Dr.',
+    ad: 'Sefa Gültürk',
+    alan: 'Fizyoloji',
+    yer: 'İstanbul ve Kocaeli',
+    iller: ['İstanbul', 'Kocaeli'],
+    alanAdi: 'sefagulturk.com',
+  },
+  {
+    kimlik: 'tuncay-kocaman',
+    unvan: 'Dt.',
+    ad: 'Tuncay Kocaman',
+    alan: 'Diş hekimliği',
+    yer: 'Tarsus, Mersin',
+    iller: ['Mersin'],
+    alanAdi: 'dttuncaykocaman.com',
+    is: 'Web sitesi tasarımı',
+  },
+  {
+    kimlik: 'emre-apaydin',
+    unvan: 'Op. Dr.',
+    ad: 'Emre Apaydın',
+    alan: 'Kulak burun boğaz',
+    yer: 'Ankara',
+    iller: ['Ankara'],
+    alanAdi: 'emreapaydin.com',
+    is: 'SEO ve yapay zekâ görünürlüğü',
+    soz: 'Google’da neredeyse hiç görünmüyorduk. Üç aylık çalışmanın sonunda hedeflediğimiz aramalarda üst sıralarda görünmeye başladık.',
+  },
+  {
+    kimlik: 'belda-yurtseven-tuner',
+    unvan: 'Uzm. Dr.',
+    ad: 'Belda Yurtseven Tüner',
+    alan: 'Dermatoloji',
+    yer: 'Eskişehir',
+    iller: ['Eskişehir'],
+    alanAdi: 'drbeldayurtseventuner.com',
+    is: 'SEO ve yapay zekâ görünürlüğü',
+    soz: kayitliSoz('belda-yurtseven-tuner'),
+  },
+  { kimlik: 'abdul-hamid-guler', unvan: 'Op. Dr.', ad: 'Abdül Hamid Güler', alan: 'Kadın hastalıkları ve doğum', yer: 'Tokat', iller: ['Tokat'] },
+  { kimlik: 'oya-ertuzun-erkmen', unvan: 'Dt.', ad: 'Oya Ertüzün Erkmen', alan: 'Diş hekimliği', yer: 'Ankara', iller: ['Ankara'] },
+  {
+    kimlik: 'ebrar-sabak',
+    unvan: 'Klinik Psikolog',
+    ad: 'Ebrar Sabak',
+    alan: 'Psikoterapi',
+    yer: 'İstanbul',
+    iller: ['İstanbul'],
+    alanAdi: 'ebrarsabak.com',
+  },
+  {
+    kimlik: 'pinar-este-clinic',
+    unvan: 'Klinik',
+    ad: 'Pınar Este-Clinic',
+    klinik: true,
+    hekim: 'Doç. Dr. Pınar Taşdemir',
+    alan: 'Dermatoloji',
+    yer: 'Kayseri',
+    iller: ['Kayseri'],
+    alanAdi: 'kayseridermatolog.com',
+    is: 'Web sitesi tasarımı, SEO ve yapay zekâ görünürlüğü',
+  },
+];
+
+// ---- Görseller ------------------------------------------------------------------------------------
+const ekranlar = import.meta.glob<{ default: ImageMetadata }>('../assets/referanslar/*.jpg', { eager: true });
+const portreler = import.meta.glob<{ default: ImageMetadata }>('../assets/lp-saglik/hekimler/*.jpg', { eager: true });
+const ekran = (kimlik: string, tur: 'masaustu' | 'telefon') => ekranlar[`../assets/referanslar/${kimlik}-${tur}.jpg`]?.default;
+const portre = (kimlik: string) => portreler[`../assets/lp-saglik/hekimler/${kimlik}.jpg`]?.default;
+
+// ---- Sayılar: metindeki her sayı kayıtlardan hesaplanır ---------------------------------------------
+const SAYI_ADLARI = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz', 'on', 'on bir', 'on iki', 'on üç', 'on dört', 'on beş'];
+const yaziyla = (n: number) => SAYI_ADLARI[n] ?? String(n);
+const alanSayisi = new Set(REFERANSLAR.flatMap((r) => (r.alan ? [r.alan] : []))).size;
+const ilSayisi = new Set(REFERANSLAR.flatMap((r) => r.iller ?? [])).size;
+
+// ---- Vitrin: sitesi yayında ve ekran görüntüsü alınmış kayıtlar ---------------------------------------
+// Tabela sırası izlenir; aşağıdaki kayıtlar vitrinde adı verilen kaydın önüne alınır (tabela duvarındaki yerleri değişmez).
+const VITRINDE_ONE_ALINANLAR = [{ kimlik: 'tuncay-kocaman', onune: 'sefa-gulturk' }];
+const vitrinSirasi = [...REFERANSLAR];
+for (const { kimlik, onune } of VITRINDE_ONE_ALINANLAR) {
+  const nereden = vitrinSirasi.findIndex((r) => r.kimlik === kimlik);
+  const nereye = vitrinSirasi.findIndex((r) => r.kimlik === onune);
+  if (nereden < 0 || nereye < 0) throw new Error(`Sağlık referansları: vitrin sırasında "${kimlik}" ya da "${onune}" yok.`);
+  if (nereden > nereye) vitrinSirasi.splice(nereye, 0, ...vitrinSirasi.splice(nereden, 1));
+}
+const vitrin = vitrinSirasi.flatMap((r) => {
+  const masaustu = ekran(r.kimlik, 'masaustu');
+  const telefon = ekran(r.kimlik, 'telefon');
+  return r.alanAdi && masaustu && telefon ? [{ ...r, masaustu, telefon, portre: portre(r.kimlik) }] : [];
+});
+const vitrindekiler = new Set(vitrin.map((v) => v.kimlik));
+/** Unvanıyla tam ad. Klinikte yalnız kliniğin adı. */
+const tamAd = (r: Referans) => (r.klinik ? r.ad : `${r.unvan} ${r.ad}`);
+/** Adın sözcükleri: her sözcük tek parça kalır, satır yalnız boşluktan bölünür ("Este-Clinic" ortadan ayrılmaz). */
+const sozcukler = (ad: string) => ad.split(' ').map((k) => `<span class="tek">${k}</span>`).join(' ');
+
+const ilkeler = [
+  { ad: 'Önce inceleriz.', metin: 'Adınız arandığında bugün ne çıktığına bakar, önerimizi o bulguya dayandırırız.' },
+  { ad: 'Reklam yerine bulunurluk.', metin: 'Sağlıkta tanıtım kurallara bağlı. Hekimler için reklam kurmaz; site, arama, harita ve bilgilendirici içerik üzerinde çalışırız.' },
+  { ad: 'Hasta görüntüsü ve hasta yorumu yok.', metin: 'Öncesi ve sonrası fotoğrafı, teşekkür mesajı ya da “en iyi” gibi sözler kullanmayız.' },
+  { ad: 'Son söz hekimde.', metin: 'Her sayfa, yazı ve video yayından önce onayınıza gelir; onaylamadığınız içerik yayımlanmaz.' },
+];
+---
+
+<Temel
+  baslik="Sağlık Referanslarımız: Hekimler ve Klinikler | Satışları Artır"
+  aciklama="Sağlıkta birlikte çalıştığımız hekimler, diş hekimleri ve klinikler: yayındaki siteleri ve hekimlerin kendi sözleri."
+  sayfaTuru="projeler"
+  indeksle={false}
+  kirintilar={kirintilar}
+  cagri={{ etiket: CAGRI, url: '#gorusme' }}
+  whatsappMetni={WA_METNI}
+>
+  <!-- Üst alan: başlık ve tabela duvarı -->
+  <section class="ust">
+    <div class="sarici">
+      <nav class="ust__konum" aria-label="Sayfa konumu">
+        <ol class="kirinti">
+          <li><a href="/">Ana sayfa</a></li>
+          <li><a href="/calismalarimiz/">Çalışmalarımız</a></li>
+          <li><span aria-current="page">Sağlık referansları</span></li>
+        </ol>
+      </nav>
+
+      <div class="ust__bas">
+        <h1 class="dev ust__baslik">Sağlıkta <Isaret tip="alt">birlikte</Isaret> çalıştıklarımız</h1>
+        <p class="giris ust__giris">
+          Hekimler, diş hekimleri, bir klinik psikolog ve bir dermatoloji kliniği: {yaziyla(alanSayisi)} farklı alan,
+          {yaziyla(ilSayisi)} şehir.
+        </p>
+      </div>
+
+      <ol class="duvar" aria-label="Birlikte çalıştığımız hekimler ve klinikler">
+        {
+          REFERANSLAR.map((r, i) => {
+            const vitrinde = vitrindekiler.has(r.kimlik);
+            const ic = (
+              <>
+                <span class="tabela__ust">
+                  <span class="tabela__unvan">{r.unvan}</span>
+                  {vitrinde && <Ikon ad="arrow-down" boyut={15} class="tabela__ok" />}
+                </span>
+                <span class="tabela__ad" set:html={sozcukler(r.ad)} />
+                {(r.alan || r.yer) && (
+                  <span class="tabela__alt">
+                    {r.alan && <span class="tabela__alan">{r.alan}</span>}{' '}
+                    {r.yer && <span class="tabela__yer">{r.yer}</span>}
+                  </span>
+                )}
+                {vitrinde && <span class="gorunmez">Yayındaki sitesine inin</span>}
+              </>
+            );
+            return (
+              <li class:list={['tabela', !(r.alan || r.yer) && 'tabela--yalin']} style={`--i:${i}`}>
+                {vitrinde ? (
+                  <a class="tabela__ic" href={`#site-${r.kimlik}`}>
+                    {ic}
+                  </a>
+                ) : (
+                  <div class="tabela__ic">{ic}</div>
+                )}
+              </li>
+            );
+          })
+        }
+        <li class="tabela tabela--bos" style={`--i:${REFERANSLAR.length}`}>
+          <a class="tabela__ic" href="#gorusme" data-olay="cta_click" data-yer="referanslar-bos-tabela">
+            <span class="tabela__ust">
+              <span class="tabela__unvan">Sıradaki tabela</span>
+            </span>
+            <span class="tabela__ad">Sizin adınız</span>
+            <span class="tabela__alt">
+              <span class="tabela__alan">
+                {CAGRI}
+                <Ikon ad="arrow-right" boyut={14} />
+              </span>
+            </span>
+          </a>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Vitrin: yayındaki siteler -->
+  <section class="bolum bolum--beyaz vitrin" id="siteler" aria-labelledby="siteler-baslik">
+    <div class="sarici">
+      <header class="vitrin__bas">
+        <h2 class="baslik-2" id="siteler-baslik">Siteleri yayında, kendiniz bakın</h2>
+        <p class="giris">
+          Aşağıdaki görüntüler bu hekimlerin bugün yayında olan siteleridir. Adrese dokunun, canlı site açılsın.
+        </p>
+      </header>
+
+      <ol class="vitrin__liste">
+        {
+          vitrin.map((r) => {
+            const kim = tamAd(r);
+            const canli = `https://${r.alanAdi}/`;
+            return (
+              <li class:list={['site', r.soz && 'site--sozlu']} id={`site-${r.kimlik}`}>
+                <a class="site__masaustu" href={canli} target="_blank" rel="noopener" aria-label={`${kim}: canlı siteyi yeni sekmede açın`} data-yer="referanslar-ekran">
+                  <span class="site__adres" aria-hidden="true">
+                    <Ikon ad="lock-simple" boyut={11} />
+                    <span>{r.alanAdi}</span>
+                    <Ikon ad="arrow-up-right" boyut={12} class="site__adres-ok" />
+                  </span>
+                  <Gorsel
+                    src={r.masaustu}
+                    alt={`${kim} web sitesinin masaüstündeki ilk ekranı`}
+                    sizes="(max-width: 47.99rem) 92vw, (max-width: 67.99rem) 70vw, 40vw"
+                    genislikler={[480, 720, 960, 1200, 1440]}
+                    kalite={72}
+                  />
+                </a>
+                <span class="site__telefon">
+                  <Gorsel
+                    src={r.telefon}
+                    alt={`${kim} web sitesinin telefondaki ilk ekranı`}
+                    sizes="(max-width: 47.99rem) 30vw, (max-width: 67.99rem) 18vw, 12vw"
+                    genislikler={[160, 240, 360, 480, 780]}
+                    kalite={72}
+                  />
+                </span>
+
+                <div class="site__metin">
+                  <header class="site__kim">
+                    {r.portre && (
+                      <span class="site__portre">
+                        <Gorsel src={r.portre} alt={kim} sizes="5rem" genislikler={[96, 160, 240, 320]} kalite={72} />
+                      </span>
+                    )}
+                    <div class="site__kimlik">
+                      <p class="site__unvan">{r.unvan}</p>
+                      <h3 class="site__ad" set:html={sozcukler(r.ad)} />
+                      <p class="site__alan">{[r.hekim, r.alan, r.yer].filter(Boolean).join(', ')}</p>
+                    </div>
+                  </header>
+
+                  {r.soz && (
+                    <blockquote class="site__soz">
+                      <p>{r.soz}</p>
+                      <footer>{kim}</footer>
+                    </blockquote>
+                  )}
+
+                  <div class="site__alt">
+                    {r.is && (
+                      <p class="site__is">
+                        <span>Çalışmamız:</span> {r.is}
+                      </p>
+                    )}
+                    <a class="site__bag" href={canli} target="_blank" rel="noopener" data-yer="referanslar-site">
+                      <span>{r.alanAdi}</span>
+                      <Ikon ad="arrow-up-right" boyut={15} />
+                    </a>
+                  </div>
+                </div>
+              </li>
+            );
+          })
+        }
+      </ol>
+
+      <p class="mikro ikincil vitrin__not">
+        Ekran görüntüleri {EKRAN_TARIHI} tarihinde, sitelerin ilk ekranından alındı; siteler o günden sonra değişmiş olabilir.
+        Sözler, hekimlerin çalışmamız hakkındaki kendi ifadeleridir; hasta yorumu değildir. Sonuçlar branşa ve şehre göre
+        değişir; sıralama garantisi vermiyoruz.
+      </p>
+    </div>
+  </section>
+
+  <!-- Sağlıkta çalışma biçimi -->
+  <section class="ilke koyu-zemin" aria-labelledby="ilke-baslik">
+    <div class="sarici ilke__ic">
+      <h2 class="baslik-2" id="ilke-baslik">Sağlıkta nasıl çalışıyoruz?</h2>
+      <ul class="ilke__liste">
+        {
+          ilkeler.map((x) => (
+            <li>
+              <strong>{x.ad}</strong>
+              <span>{x.metin}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Kapanış: ön inceleme formu -->
+  <section class="bolum bolum--acik kapanis">
+    <div class="sarici kapanis__ic">
+      <div class="kapanis__metin">
+        <h2 class="baslik-1">Sıradaki tabela <Isaret tip="alt">sizinki olsun.</Isaret></h2>
+        <p class="giris">
+          Uzmanlığınızı ve şehrinizi yazın. Adınız arandığında bugün ne çıktığına ücretsiz bir ön incelemeyle birlikte
+          bakalım. Ön inceleme sizi bir çalışmaya bağlamaz.
+        </p>
+        <div class="kapanis__yollar">
+          {
+            waAdresi && (
+              <a class="dugme dugme--murekkep" href={waAdresi} target="_blank" rel="noopener" data-yer="referanslar-kapanis">
+                <Ikon ad="whatsapp-logo" boyut={20} />
+                WhatsApp’tan yazın
+              </a>
+            )
+          }
+          {
+            TELEFON_BAGLANTISI && (
+              <a class="kapanis__tel" href={TELEFON_BAGLANTISI} data-yer="referanslar-kapanis">
+                <Ikon ad="phone" boyut={18} />
+                {TELEFON_YAZISI}
+              </a>
+            )
+          }
+        </div>
+      </div>
+
+      <div class="kapanis__form" id="gorusme">
+        <TalepFormu
+          konum="saglik-referanslari"
+          kanal="seo"
+          kanalGizli
+          cagri={CAGRI}
+          kimlik="referanslar"
+          isletmeEtiketi="Muayenehaneniz ya da kliniğiniz"
+          isletmeOrnek="Örn. Kardiyoloji, İzmir"
+          mesajEtiketi="Eklemek istediğiniz bir not var mı?"
+        >
+          <Fragment slot="baslik">
+            <h3 class="baslik-3">Ücretsiz ön inceleme isteyin</h3>
+            <p class="kucuk ikincil">Adınızı ve çalıştığınız yeri yazın; görüşmeden önce adınız arandığında ne çıktığına bakalım.</p>
+          </Fragment>
+        </TalepFormu>
+      </div>
+    </div>
+  </section>
+</Temel>
+
+<style>
+  :global(.tek) {
+    white-space: nowrap;
+  }
+
+  /* ---- Üst alan --------------------------------------------------------------------------------- */
+  .ust {
+    padding-block: clamp(1.5rem, 3vw, 2.75rem) clamp(3rem, 6vw, 5.5rem);
+  }
+  .ust__bas {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(1rem, 2.4vw, 2.5rem);
+    row-gap: 1rem;
+    align-items: end;
+    margin-block: clamp(1.25rem, 2.4vw, 2rem) clamp(1.4rem, 3vw, 2.5rem);
+  }
+  .ust__baslik {
+    grid-column: 1 / span 8;
+    font-size: clamp(2.7rem, 0.95rem + 6.4vw, 6rem);
+  }
+  .ust__giris {
+    grid-column: 9 / -1;
+    padding-block-end: 0.5rem;
+  }
+  @media (max-width: 61.99rem) {
+    .ust__baslik,
+    .ust__giris {
+      grid-column: 1 / -1;
+    }
+  }
+  /* Telefonda sayfa konumu satırı gizlenir: bağlantı doğrudan gönderilir, ilk ekran adlara kalsın. */
+  @media (max-width: 39.99rem) {
+    .ust__konum {
+      display: none;
+    }
+    .ust__bas {
+      margin-block-start: 0;
+    }
+  }
+
+  /* ---- Tabela duvarı ----------------------------------------------------------------------------
+     On iki göz: 2, 3 ve 4 sütunda eksiksiz dolar. Tabelalar dama düzeninde lacivert ve beyazdır; dört köşesinde yarıklı
+     vida başı durur (her köşede yarık başka açıda). Renkler değişkenlerle gelir: --tz zemin, --ty yazı, --tv vida,
+     --tc ince çizgi, --to ok. */
+  .duvar {
+    --v1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill-rule='evenodd' transform='rotate(38 7 7)' d='M7 0a7 7 0 1 0 0 14A7 7 0 0 0 7 0ZM1.6 6h10.8v2H1.6z'/%3E%3C/svg%3E");
+    --v2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill-rule='evenodd' transform='rotate(-24 7 7)' d='M7 0a7 7 0 1 0 0 14A7 7 0 0 0 7 0ZM1.6 6h10.8v2H1.6z'/%3E%3C/svg%3E");
+    --v3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill-rule='evenodd' transform='rotate(72 7 7)' d='M7 0a7 7 0 1 0 0 14A7 7 0 0 0 7 0ZM1.6 6h10.8v2H1.6z'/%3E%3C/svg%3E");
+    --v4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill-rule='evenodd' transform='rotate(8 7 7)' d='M7 0a7 7 0 1 0 0 14A7 7 0 0 0 7 0ZM1.6 6h10.8v2H1.6z'/%3E%3C/svg%3E");
+    --delik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Ccircle cx='7' cy='7' r='5' fill='none' stroke='black' stroke-width='2.4'/%3E%3C/svg%3E");
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 0.625rem;
+  }
+  @media (min-width: 40rem) {
+    .duvar {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.875rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .duvar {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+    }
+  }
+  .tabela {
+    --tz: var(--beyaz);
+    --ty: var(--murekkep);
+    --tv: rgb(16 28 57 / 0.36);
+    --tc: rgb(16 28 57 / 0.14);
+    --to: var(--mavi);
+    --vk: 0.4rem; /* vidanın kenara uzaklığı */
+    --vb: 0.375rem; /* vida başının çapı */
+    position: relative;
+    display: grid;
+    border-radius: var(--kose);
+    background: var(--tz);
+    color: var(--ty);
+    box-shadow:
+      inset 0 0 0 1px var(--tc),
+      0 1px 2px rgb(16 28 57 / 0.1),
+      0 16px 24px -18px rgb(16 28 57 / 0.42);
+    transition:
+      box-shadow 220ms var(--yumusak),
+      background-color 220ms;
+  }
+  /* Dama düzeni: sütun sayısına göre koyu tabelalar. */
+  @media (max-width: 39.99rem) {
+    .tabela:nth-child(4n + 1),
+    .tabela:nth-child(4n + 4) {
+      --tz: var(--murekkep);
+      --ty: var(--beyaz);
+      --tv: rgb(255 255 255 / 0.58);
+      --tc: rgb(255 255 255 / 0.08);
+      --to: var(--beyaz);
+    }
+  }
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .tabela:nth-child(odd) {
+      --tz: var(--murekkep);
+      --ty: var(--beyaz);
+      --tv: rgb(255 255 255 / 0.58);
+      --tc: rgb(255 255 255 / 0.08);
+      --to: var(--beyaz);
+    }
+  }
+  @media (min-width: 64rem) {
+    .tabela:nth-child(8n + 1),
+    .tabela:nth-child(8n + 3),
+    .tabela:nth-child(8n + 6),
+    .tabela:nth-child(8n + 8) {
+      --tz: var(--murekkep);
+      --ty: var(--beyaz);
+      --tv: rgb(255 255 255 / 0.58);
+      --tc: rgb(255 255 255 / 0.08);
+      --to: var(--beyaz);
+    }
+  }
+  /* Vidalar: dört köşede birer yarıklı baş. Biçim maskeden, renk --tv'den gelir. */
+  .tabela::after {
+    content: '';
+    position: absolute;
+    inset: var(--vk);
+    pointer-events: none;
+    background: var(--tv);
+    -webkit-mask-image: var(--v1), var(--v2), var(--v3), var(--v4);
+    mask-image: var(--v1), var(--v2), var(--v3), var(--v4);
+    -webkit-mask-position:
+      left top,
+      right top,
+      left bottom,
+      right bottom;
+    mask-position:
+      left top,
+      right top,
+      left bottom,
+      right bottom;
+    -webkit-mask-size: var(--vb) var(--vb);
+    mask-size: var(--vb) var(--vb);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+  .tabela__ic {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    align-content: start;
+    min-height: 7.25rem;
+    padding: 1rem 0.9rem 0.9rem;
+    border-radius: inherit;
+    color: inherit;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tabela__ust {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.4rem;
+  }
+  .tabela__unvan {
+    font-family: var(--yazi-baslik);
+    font-size: 0.6875rem;
+    font-weight: 640;
+    font-stretch: 100%;
+    letter-spacing: 0.075em;
+    line-height: 1.25;
+    text-transform: uppercase;
+    opacity: 0.76;
+  }
+  .tabela :global(.tabela__ok) {
+    flex: none;
+    margin-block-start: -0.08rem;
+    color: var(--to);
+    transition: transform 240ms var(--yumusak);
+  }
+  .tabela__ad {
+    margin-block-start: 0.28rem;
+    font-family: var(--yazi-baslik);
+    font-size: clamp(1.14rem, 0.86rem + 1.25vw, 1.72rem);
+    font-weight: 720;
+    font-stretch: 84%;
+    line-height: 1.03;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+  }
+  /* Alt satır. Telefonda alan ve yer tek akışta ("Psikiyatri, Bursa"); geniş ekranda iki satır. */
+  .tabela__alt {
+    align-self: end;
+    display: block;
+    margin-block-start: 0.5rem;
+    padding-block-start: 0.42rem;
+    border-block-start: 1px solid color-mix(in srgb, var(--ty) 20%, transparent);
+    font-size: 0.8125rem;
+    line-height: 1.26;
+  }
+  .tabela__alan {
+    font-weight: 600;
+  }
+  .tabela__yer {
+    opacity: 0.78;
+  }
+  @media (max-width: 39.99rem) {
+    .tabela__alan:not(:last-child)::after {
+      content: ',';
+      font-weight: 400;
+    }
+    .tabela__yer {
+      white-space: nowrap;
+    }
+  }
+  /* Yalnız adı yazan tabela: ad ortada durur. */
+  .tabela--yalin .tabela__ic {
+    grid-template-rows: auto auto;
+    align-content: center;
+  }
+  /* Sıradaki tabela: henüz asılmamış. Kesik kırmızı kalem çizgisi, vida yerinde delik. */
+  .duvar .tabela--bos {
+    --ty: var(--kirmizi-koyu);
+    --tv: rgb(185 35 56 / 0.72);
+    --tc: rgb(185 35 56 / 0.3);
+    --v1: var(--delik);
+    --v2: var(--delik);
+    --v3: var(--delik);
+    --v4: var(--delik);
+    background: rgb(185 35 56 / 0.045);
+    box-shadow: none;
+    outline: 1.5px dashed var(--kirmizi);
+    outline-offset: -1.5px;
+  }
+  .tabela--bos .tabela__unvan {
+    opacity: 0.92;
+  }
+  .tabela--bos .tabela__alan {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    font-family: var(--yazi-baslik);
+    font-weight: 640;
+    font-stretch: 94%;
+    line-height: 1.15;
+  }
+  .tabela--bos .tabela__alan :global(svg) {
+    flex: none;
+  }
+  @media (min-width: 40rem) {
+    .tabela {
+      --vk: 0.55rem;
+      --vb: 0.5rem;
+    }
+    .tabela__ic {
+      min-height: 9.75rem;
+      padding: 1.5rem 1.3rem 1.25rem;
+    }
+    .tabela__unvan {
+      font-size: 0.75rem;
+      letter-spacing: 0.085em;
+    }
+    .tabela__alt {
+      display: grid;
+      gap: 0.1rem;
+      margin-block-start: 0.85rem;
+      padding-block-start: 0.6rem;
+      font-size: 0.9rem;
+      line-height: 1.28;
+    }
+  }
+  /* Bağlantılı tabela: üzerine gelince duvardan biraz ayrılır, ok aşağı iner. */
+  a.tabela__ic {
+    transition: transform 220ms var(--yumusak);
+  }
+  a.tabela__ic:active {
+    transform: scale(0.985);
+  }
+  @media (hover: hover) {
+    .tabela:has(a.tabela__ic:hover) {
+      box-shadow:
+        inset 0 0 0 1px var(--tc),
+        0 2px 3px rgb(16 28 57 / 0.12),
+        0 26px 30px -20px rgb(16 28 57 / 0.55);
+    }
+    a.tabela__ic:hover {
+      transform: translateY(-2px);
+    }
+    a.tabela__ic:hover :global(.tabela__ok) {
+      transform: translateY(3px);
+    }
+    .duvar .tabela--bos:has(a.tabela__ic:hover) {
+      box-shadow: none;
+      background: rgb(185 35 56 / 0.085);
+    }
+  }
+  /* Açılış: tabelalar duvara hafif eğik asılmış gelir, sırayla düzelip yerine oturur. Yalnız konum ve açı oynar;
+     tabela hiçbir anda görünmez olmaz, hareket hiç çalışmasa bile içerik okunur. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .tabela {
+      animation: tabela-as 640ms var(--yumusak) both;
+      animation-delay: calc(160ms + var(--i) * 50ms);
+    }
+    :global(.js) .tabela:nth-child(even) {
+      --egim: 1.9deg;
+    }
+    :global(.js) .tabela:nth-child(3n) {
+      --egim: -1.2deg;
+    }
+  }
+  @keyframes tabela-as {
+    from {
+      transform: translateY(0.4rem) rotate(var(--egim, -2.2deg));
+    }
+  }
+
+  /* ---- Vitrin ----------------------------------------------------------------------------------- */
+  .vitrin__bas {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(1rem, 2.4vw, 2.5rem);
+    row-gap: 1rem;
+    align-items: end;
+    margin-block-end: clamp(2.25rem, 4.5vw, 4rem);
+  }
+  .vitrin__bas h2 {
+    grid-column: 1 / span 7;
+  }
+  .vitrin__bas .giris {
+    grid-column: 8 / -1;
+  }
+  @media (max-width: 55.99rem) {
+    .vitrin__bas h2,
+    .vitrin__bas .giris {
+      grid-column: 1 / -1;
+    }
+  }
+  .vitrin__liste {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: clamp(4.5rem, 7.5vw, 6.5rem);
+  }
+  .vitrin__not {
+    max-width: 52rem;
+    margin-block-start: clamp(2.75rem, 5vw, 4.25rem);
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--cizgi);
+  }
+
+  /* Bir site: masaüstü görüntüsü, telefon görüntüsü ve kimlik. Her kayıt aynı düzende durur.
+     Telefonda: masaüstü görüntüsü tam genişlikte; altında solda kimlik, iş ve bağlantı, sağda telefon görüntüsü;
+     söz en altta, hekimin adıyla imzalı. */
+  .site {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(6rem, 29vw, 7.5rem);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      'masaustu masaustu'
+      'kim telefon'
+      'alt telefon';
+    column-gap: 0.95rem;
+    row-gap: 0.75rem;
+    scroll-margin-top: calc(var(--ust-bant) + 1.25rem);
+  }
+  .site--sozlu {
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas:
+      'masaustu masaustu'
+      'kim telefon'
+      'alt telefon'
+      'soz soz';
+  }
+  .site__metin {
+    display: contents;
+  }
+  .site__masaustu {
+    grid-area: masaustu;
+    display: block;
+    margin-block-end: 0.2rem;
+    overflow: hidden;
+    border-radius: var(--kose);
+    background: var(--beyaz);
+    color: var(--ikincil);
+    text-decoration: none;
+    box-shadow:
+      0 0 0 1px var(--cizgi),
+      0 26px 44px -28px rgb(16 28 57 / 0.5);
+  }
+  .site__adres {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 1.75rem;
+    padding-inline: 0.7rem;
+    background: #eef0f5;
+    box-shadow: inset 0 -1px 0 var(--cizgi);
+    font-family: var(--yazi-baslik);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .site__adres span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--murekkep-2);
+  }
+  .site__adres :global(svg) {
+    flex: none;
+  }
+  .site__adres :global(.site__adres-ok) {
+    margin-inline-start: auto;
+    color: var(--mavi);
+  }
+  .site__masaustu :global(img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top center;
+    transition: transform 900ms var(--yumusak);
+  }
+  .site__telefon {
+    grid-area: telefon;
+    align-self: start;
+    display: block;
+    padding: 3px;
+    border-radius: 0.5rem;
+    background: var(--murekkep);
+    box-shadow: 0 22px 34px -22px rgb(16 28 57 / 0.6);
+  }
+  .site__telefon :global(img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 9 / 18;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: calc(0.5rem - 3px);
+  }
+
+  .site__kim {
+    grid-area: kim;
+    display: grid;
+    gap: 0.7rem;
+    align-content: start;
+    justify-items: start;
+    min-width: 0;
+    padding-block-start: 0.15rem;
+  }
+  .site__portre {
+    display: block;
+    width: 3.5rem;
+    overflow: hidden;
+    border-radius: var(--kose);
+    box-shadow: 0 0 0 1px var(--cizgi);
+  }
+  .site__portre :global(img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 50% 22%;
+  }
+  .site__kimlik {
+    display: grid;
+    gap: 0.28rem;
+    min-width: 0;
+  }
+  .site__unvan {
+    font-family: var(--yazi-baslik);
+    font-size: 0.75rem;
+    font-weight: 640;
+    letter-spacing: 0.085em;
+    line-height: 1.25;
+    text-transform: uppercase;
+    color: var(--ikincil);
+  }
+  .site__ad {
+    font-size: clamp(1.5rem, 1.22rem + 1.25vw, 2.15rem);
+    font-weight: 710;
+    font-stretch: 85%;
+    line-height: 1.02;
+    letter-spacing: -0.022em;
+  }
+  .site__alan {
+    font-size: 0.98rem;
+    line-height: 1.32;
+    color: var(--murekkep-2);
+  }
+  .site__alt {
+    grid-area: alt;
+    align-self: start;
+    display: grid;
+    gap: 0.15rem;
+    justify-items: start;
+    min-width: 0;
+  }
+  .site__is {
+    font-size: 0.95rem;
+    line-height: 1.35;
+    font-weight: 600;
+    color: var(--murekkep);
+  }
+  .site__is span {
+    font-weight: 400;
+    color: var(--ikincil);
+  }
+  .site__bag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    max-width: 100%;
+    min-height: 2.75rem;
+    font-family: var(--yazi-baslik);
+    font-size: 0.98rem;
+    font-weight: 630;
+    font-stretch: 94%;
+    letter-spacing: -0.004em;
+    line-height: 1.2;
+    color: var(--mavi);
+    text-decoration-color: rgb(23 61 166 / 0.35);
+    text-underline-offset: 0.26em;
+  }
+  .site__bag span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .site__bag :global(svg) {
+    flex: none;
+  }
+  .site__soz {
+    grid-area: soz;
+    position: relative;
+    margin: 0.5rem 0 0;
+    padding-block-start: 2.35rem;
+  }
+  .site__soz::before {
+    content: '“';
+    position: absolute;
+    left: -0.04em;
+    top: 0.1rem;
+    font-family: var(--yazi-baslik);
+    font-size: 4.4rem;
+    font-weight: 760;
+    font-stretch: 84%;
+    line-height: 1;
+    height: 2rem;
+    color: var(--kirmizi);
+  }
+  .site__soz p {
+    font-family: var(--yazi-baslik);
+    font-size: clamp(1.24rem, 1.08rem + 0.72vw, 1.62rem);
+    font-weight: 540;
+    font-stretch: 93%;
+    line-height: 1.24;
+    letter-spacing: -0.012em;
+    color: var(--murekkep);
+    text-wrap: pretty;
+  }
+  /* Telefonda söz kimlikten uzak düşer: altına hekimin adı yazılır. Geniş ekranda söz adın hemen altındadır. */
+  .site__soz footer {
+    margin-block-start: 0.75rem;
+    font-family: var(--yazi-baslik);
+    font-size: 0.9rem;
+    font-weight: 640;
+    font-stretch: 94%;
+    line-height: 1.25;
+    color: var(--ikincil);
+  }
+
+  /* 48rem ve üstü: masaüstü ve telefon görüntüsü yan yana, aynı yükseklikte (16:10 ile 9:18, genişlikleri 1 : 0,3125);
+     altında solda kimlik, sağda iş ve bağlantı, en altta söz. */
+  @media (min-width: 48rem) {
+    .site,
+    .site--sozlu {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.3125fr);
+      grid-template-rows: auto auto;
+      grid-template-areas:
+        'masaustu telefon'
+        'metin metin';
+      column-gap: 0.9rem;
+      row-gap: 1.35rem;
+      align-content: start;
+    }
+    .site__masaustu {
+      margin-block-end: 0;
+    }
+    .site__telefon {
+      align-self: end;
+    }
+    .site__metin {
+      grid-area: metin;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'kim alt'
+        'soz soz';
+      column-gap: 1.5rem;
+      row-gap: 1.1rem;
+      align-items: start;
+      min-width: 0;
+    }
+    .site__kim {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      column-gap: 0.95rem;
+    }
+    .site__portre {
+      width: 4.25rem;
+    }
+    .site__alt {
+      justify-items: end;
+      max-width: 21rem;
+      padding-block-start: 0.2rem;
+      text-align: right;
+    }
+    .site:not(.site--sozlu) .site__metin {
+      grid-template-areas: 'kim alt';
+    }
+    .site__soz {
+      margin: 0;
+      max-width: 44rem;
+    }
+    .site__soz footer {
+      display: none;
+    }
+  }
+  /* Geniş ekran: görseller solda, kimlik, söz ve bağlantı sağda. */
+  @media (min-width: 68rem) {
+    .site,
+    .site--sozlu {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.3125fr) minmax(0, 0.98fr);
+      grid-template-rows: auto;
+      grid-template-areas: 'masaustu telefon metin';
+      align-items: center;
+    }
+    .site__telefon {
+      align-self: center;
+    }
+    .site__metin {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        'kim'
+        'soz'
+        'alt';
+      row-gap: clamp(1.1rem, 1.8vw, 1.6rem);
+      padding-inline-start: clamp(1.5rem, 3.2vw, 3.5rem);
+    }
+    .site:not(.site--sozlu) .site__metin {
+      grid-template-areas:
+        'kim'
+        'alt';
+      row-gap: 0.7rem;
+    }
+    .site__portre {
+      width: 5rem;
+    }
+    .site__ad {
+      font-size: clamp(2.1rem, 1.2rem + 1.7vw, 2.9rem);
+    }
+    .site__alan {
+      font-size: 1.05rem;
+    }
+    .site__alt {
+      justify-items: start;
+      max-width: none;
+      padding-block-start: 0;
+      text-align: left;
+    }
+    .site__soz p {
+      font-size: clamp(1.4rem, 0.9rem + 0.95vw, 1.78rem);
+    }
+  }
+  @media (hover: hover) {
+    .site__masaustu:hover :global(img) {
+      transform: scale(1.018);
+    }
+    .site__bag:hover {
+      text-decoration-color: currentColor;
+    }
+    .site__bag:hover :global(svg) {
+      animation: ok-gec 460ms var(--yumusak);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .site__masaustu :global(img),
+    .tabela,
+    a.tabela__ic,
+    .tabela :global(.tabela__ok) {
+      transition: none;
+    }
+  }
+
+  /* ---- Sağlıkta çalışma biçimi ------------------------------------------------------------------- */
+  .ilke {
+    padding-block: clamp(3.25rem, 6.5vw, 6rem);
+    background: var(--murekkep);
+    color: var(--beyaz);
+  }
+  .ilke__ic {
+    display: grid;
+    gap: clamp(1.6rem, 3.4vw, 3rem);
+  }
+  .ilke__liste {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(1.5rem, 2.6vw, 2.75rem);
+  }
+  .ilke__liste li {
+    display: grid;
+    gap: 0.45rem;
+    align-content: start;
+  }
+  .ilke__liste strong {
+    font-family: var(--yazi-baslik);
+    font-size: clamp(1.2rem, 1.08rem + 0.45vw, 1.42rem);
+    font-weight: 660;
+    font-stretch: 92%;
+    letter-spacing: -0.012em;
+    line-height: 1.16;
+    text-wrap: balance;
+  }
+  .ilke__liste span {
+    color: rgb(255 255 255 / 0.8);
+  }
+  @media (min-width: 40rem) {
+    .ilke__liste li {
+      padding-block-start: 1.1rem;
+      border-block-start: 1px solid rgb(255 255 255 / 0.24);
+    }
+  }
+  @media (max-width: 63.99rem) {
+    .ilke__liste {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 39.99rem) {
+    .ilke__liste {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.35rem;
+    }
+  }
+
+  /* ---- Kapanış ----------------------------------------------------------------------------------- */
+  .kapanis__ic {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .kapanis__metin {
+    display: grid;
+    gap: clamp(1.1rem, 2vw, 1.6rem);
+    justify-items: start;
+    padding-block-start: clamp(0rem, 1.4vw, 1.5rem);
+  }
+  .kapanis__metin h2 {
+    max-width: 11.5em;
+  }
+  .kapanis__yollar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem 1.5rem;
+  }
+  .kapanis__tel {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    font-family: var(--yazi-baslik);
+    font-size: 1.125rem;
+    font-weight: 640;
+    font-stretch: 96%;
+    color: var(--murekkep);
+    text-decoration-color: var(--cizgi-koyu);
+    text-underline-offset: 0.28em;
+    font-variant-numeric: tabular-nums;
+  }
+  .kapanis__tel :global(svg) {
+    color: var(--mavi);
+  }
+  .kapanis__form {
+    padding: clamp(1.2rem, 2.4vw, 2.1rem);
+    background: var(--beyaz);
+    border: 1.5px solid var(--murekkep);
+    border-radius: var(--kose);
+    box-shadow: 0.45rem 0.45rem 0 rgb(23 61 166 / 0.2);
+    scroll-margin-top: calc(var(--ust-bant) + 1rem);
+  }
+  .kapanis__form :global(.talep__baslik) {
+    display: grid;
+    gap: 0.35rem;
+  }
+  @media (max-width: 55.99rem) {
+    .kapanis__ic {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .kapanis__yollar .dugme {
+      width: 100%;
+    }
+  }
+  @media (max-width: 26rem) {
+    .kapanis__form {
+      padding-inline: 1.05rem;
+    }
+    .kapanis__form :global(.talep__gonder) {
+      padding-inline: 0.6rem;
+      gap: 0.45rem;
+      font-size: 0.975rem;
+      font-stretch: 90%;
+    }
+  }
+</style>
