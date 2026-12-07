@@ -258,7 +258,7 @@ export const sektor: Sektor = {
         soru: 'Yurt dışı eğitim danışmanlıkları öğrenciye nasıl ulaşır?',
         cevap:
           'Adayın araştırdığı ülke ve program sorularını yanıtlayan sayfalarla ve soruyu kolayca sorabileceği bir WhatsApp ya da form yoluyla. Yurt dışı eğitimde karar aylar sürer; aday ülkeyi, üniversiteyi ve programı araştırır, sorusunu çoğu zaman yazarak sorar. Bu yüzden ülke ve program içerikleri SEO ile, başvuruya yakın aramalar reklamla karşılanır.',
-        bag: { etiket: 'Hun Education projesini inceleyin', url: '/calismalarimiz/hun-education/' },
+        bag: { etiket: 'Hun Education projesini inceleyin', url: '/referanslar/hun-education/' },
       },
       {
         soru: 'Okul reklamlarında öğrenci fotoğrafı kullanılabilir mi?',

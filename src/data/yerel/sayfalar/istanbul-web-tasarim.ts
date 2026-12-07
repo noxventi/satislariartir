@@ -78,7 +78,7 @@ export const sayfa: YerelSayfa = {
           'Levent’te bir plazada kurumsal firmalara eğitim veren bir danışmanlık şirketi, rakiplerinin de kullandığı hazır temayla site kurmuş. Üç siteyi yan yana açan insan kaynakları yöneticisi, hangisinin hangi eğitimi verdiğini ilk ekrandan ayıramıyor.',
         care: 'İlk ekrana verdiğiniz hizmeti adıyla yazıyor, çalıştığınız sektörleri ve tamamladığınız işleri ayrı sayfalarda gösteriyoruz.',
         cizim: 'dukkan',
-        bag: { etiket: 'Yayındaki sitelerimiz', url: '/calismalarimiz/' },
+        bag: { etiket: 'Yayındaki sitelerimiz', url: '/referanslar/' },
       },
       {
         soru: 'İki yakada birer şube açtık, tek sayfa yeter mi?',

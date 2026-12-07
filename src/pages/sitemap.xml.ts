@@ -23,7 +23,7 @@ export const GET: APIRoute = async () => {
     ...SEKTORLER.map((sk) => ({ yol: sektorUrl(sk) })),
     { yol: '/sehirler/' },
     ...YEREL_SAYFALAR.map((y) => ({ yol: yerelUrl(y) })),
-    { yol: '/calismalarimiz/' },
+    { yol: '/referanslar/' },
     ...PROJELER.filter((p) => p.dosya).map((p) => ({ yol: p.dosya! })),
     { yol: '/blog/' },
     ...rehberler.map((r) => ({ yol: rehberUrl(r), degisim: r.data.sonKontrol.toISOString().slice(0, 10) })),

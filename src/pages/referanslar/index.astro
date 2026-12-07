@@ -1,7 +1,11 @@
 ---
 /**
- * Sağlık referansları. Referans isteyen hekim ve kliniklere bağlantısı doğrudan gönderilen sayfa.
- * Adres: /saglik-referanslari/ . Şimdilik noindex ve site haritasında yok; menüye de bağlı değil (marka sahibinin kararı bekleniyor).
+ * Referanslar. Adres: /referanslar/ . Menüde, aramaya açık ve site haritasında.
+ *
+ * 8 Aralık 2026'da iki sayfa burada birleşti (marka sahibinin isteği): /calismalarimiz/ sayfasının adı ve adresi
+ * "Referanslar" oldu, /saglik-referanslari/ sayfasının yapısı buraya taşındı. İki eski adres de buraya yönlenir
+ * (astro.config.mjs). Referans isteyen hekim ve kliniklere bu sayfanın bağlantısı gönderilir; bu yüzden sağlık sayfanın
+ * başında ve en geniş yeriyle durur, diğer sektörler altta daha küçük ölçekle gelir.
  *
  * Sıra marka sahibinin verdiği sıradır (5 Aralık 2026), değiştirilmez: Mehmet Camcı, Ayşe Gül Aydın, Necdet Çatalbaş,
  * Sefa Gültürk, Tuncay Kocaman, Emre Apaydın, Belda Yurtseven Tüner, Abdül Hamid Güler, Oya Ertüzün Erkmen, Ebrar Sabak;
@@ -24,24 +28,27 @@
  * - Portreler sağlık açılış sayfasındaki onaylı üç fotoğraftır (src/assets/lp-saglik/hekimler/).
  * - Ekran görüntüleri sitelerin kendisidir (EKRAN_TARIHI); yalnız ilk ekran, hasta görüntüsü ve hasta yorumu içermez.
  * - Hasta yorumu, sonuç ya da sıra sözü, fiyat, üstünlük bildiren ifadeler ve görünürlük raporlarındaki bulgular bu sayfaya girmez.
+ *
+ * Diğer sektörler: sağlık dışındaki markalar src/data/projeler.ts kaydından gelir. O kayıttaki üç sağlık markası (Emre Apaydın,
+ * Belda Yurtseven Tüner, Pınar Taşdemir) yukarıdaki sağlık yapısında durduğu için burada yinelenmez.
+ * - Görüntüler canlı sitelerin kendisidir (araclar/proje-ekran.mjs). Web tasarımı yapılmayan projede site görüntüsü kullanılmaz.
+ * - Avukat sitesi yazı karosuyla durur. Ölçülmüş sonuç hiçbir kayıtta yer almaz.
  */
 import type { ImageMetadata } from 'astro';
-import Temel from '../layouts/Temel.astro';
-import TalepFormu from '../components/TalepFormu.astro';
-import Gorsel from '../components/Gorsel.astro';
-import Isaret from '../components/Isaret.astro';
-import Ikon from '../components/Ikon.astro';
-import { MUSTERI_YORUMLARI } from '../data/projeler';
-import { TELEFON_BAGLANTISI, TELEFON_YAZISI, whatsappMesaji } from '../lib/iletisim';
+import Temel from '../../layouts/Temel.astro';
+import TalepFormu from '../../components/TalepFormu.astro';
+import Gorsel from '../../components/Gorsel.astro';
+import Isaret from '../../components/Isaret.astro';
+import Ikon from '../../components/Ikon.astro';
+import { KAYNAK_KONTROL_TARIHI, MUSTERI_SOZLERI, MUSTERI_YORUMLARI, PROJELER, projeBul, type Proje } from '../../data/projeler';
+import { SEKTORLER, sektorUrl } from '../../data/sektorler';
+import { TELEFON_BAGLANTISI, TELEFON_YAZISI, whatsappMesaji } from '../../lib/iletisim';
 
 const CAGRI = 'Ücretsiz ön inceleme isteyin';
-const WA_METNI = 'Merhaba, sağlık referansları sayfanızdan yazıyorum. Ücretsiz ön inceleme istiyorum.';
+const WA_METNI = 'Merhaba, referanslar sayfanızdan yazıyorum. Ücretsiz ön inceleme istiyorum.';
 const waAdresi = whatsappMesaji(WA_METNI);
 const EKRAN_TARIHI = '5 Aralık 2026';
-const kirintilar = [
-  { ad: 'Çalışmalarımız', url: '/calismalarimiz/' },
-  { ad: 'Sağlık referansları', url: '/saglik-referanslari/' },
-];
+const kirintilar = [{ ad: 'Referanslar', url: '/referanslar/' }];
 
 interface Referans {
   kimlik: string;
@@ -169,14 +176,15 @@ const REFERANSLAR: Referans[] = [
 ];
 
 // ---- Görseller ------------------------------------------------------------------------------------
-const ekranlar = import.meta.glob<{ default: ImageMetadata }>('../assets/referanslar/*.jpg', { eager: true });
-const portreler = import.meta.glob<{ default: ImageMetadata }>('../assets/lp-saglik/hekimler/*.jpg', { eager: true });
-const ekran = (kimlik: string, tur: 'masaustu' | 'telefon') => ekranlar[`../assets/referanslar/${kimlik}-${tur}.jpg`]?.default;
-const portre = (kimlik: string) => portreler[`../assets/lp-saglik/hekimler/${kimlik}.jpg`]?.default;
+const ekranlar = import.meta.glob<{ default: ImageMetadata }>('../../assets/referanslar/*.jpg', { eager: true });
+const portreler = import.meta.glob<{ default: ImageMetadata }>('../../assets/lp-saglik/hekimler/*.jpg', { eager: true });
+const ekran = (kimlik: string, tur: 'masaustu' | 'telefon') => ekranlar[`../../assets/referanslar/${kimlik}-${tur}.jpg`]?.default;
+const portre = (kimlik: string) => portreler[`../../assets/lp-saglik/hekimler/${kimlik}.jpg`]?.default;
 
 // ---- Sayılar: metindeki her sayı kayıtlardan hesaplanır ---------------------------------------------
 const SAYI_ADLARI = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz', 'on', 'on bir', 'on iki', 'on üç', 'on dört', 'on beş'];
 const yaziyla = (n: number) => SAYI_ADLARI[n] ?? String(n);
+const buyukHarfle = (m: string) => m.charAt(0).toLocaleUpperCase('tr') + m.slice(1);
 const alanSayisi = new Set(REFERANSLAR.flatMap((r) => (r.alan ? [r.alan] : []))).size;
 const ilSayisi = new Set(REFERANSLAR.flatMap((r) => r.iller ?? [])).size;
 
@@ -207,37 +215,104 @@ const ilkeler = [
   { ad: 'Hasta görüntüsü ve hasta yorumu yok.', metin: 'Öncesi ve sonrası fotoğrafı, teşekkür mesajı ya da “en iyi” gibi sözler kullanmayız.' },
   { ad: 'Son söz hekimde.', metin: 'Her sayfa, yazı ve video yayından önce onayınıza gelir; onaylamadığınız içerik yayımlanmaz.' },
 ];
+/** Sağlıkta çalıştığımız iki alanın sektör sayfası. */
+const saglikAlanlari = ['saglik-ve-klinikler', 'saglik-turizmi'].map((kimlik) => {
+  const sk = SEKTORLER.find((x) => x.kimlik === kimlik);
+  if (!sk) throw new Error(`Referanslar: "${kimlik}" sektör kaydı yok.`);
+  return { ad: sk.ad, url: sektorUrl(sk) };
+});
+
+// ---- Diğer sektörler ------------------------------------------------------------------------------
+const digerleri = PROJELER.filter((p) => p.sektor !== 'Sağlık');
+const digerSektorSayisi = new Set(digerleri.map((p) => p.sektor)).size;
+const projeEkranlari = import.meta.glob<{ default: ImageMetadata }>('../../assets/projeler/*.jpg', { eager: true });
+const projeEkrani = (p: Proje, tur: 'masaustu' | 'mobil') => projeEkranlari[`../../assets/projeler/${p.alanAdi.split('.')[0]}-${tur}.jpg`]?.default;
+const isler = (p: Proje) => [
+  ...p.obrandyKapsami,
+  ...(p.reklamYonetimi === 'beyan' && !p.obrandyKapsami.includes('Dijital reklam yönetimi') ? ['Google Ads ve Meta yönetimi'] : []),
+];
+/** Süzgeç anahtarları. */
+const turler = (p: Proje) =>
+  [
+    p.obrandyKapsami.includes('Web sitesi tasarımı') && 'web',
+    p.obrandyKapsami.some((k) => k.startsWith('SEO')) && 'seo',
+    p.reklamYonetimi === 'beyan' && 'reklam',
+  ].filter(Boolean) as string[];
+
+// İki ayrıntılı dosya
+const celik = projeBul('celikvillam');
+const hun = projeBul('hun-education');
+const hunSozu = MUSTERI_SOZLERI['hun-education'];
+
+/**
+ * Karoların dizilişi. G: masaüstü görüntüsü (geniş), D: telefon görüntüsü (dar), T: yazı karosu.
+ * Her satır 12 sütunu doldurur: G D D / D G T / T D G / D D D D.
+ */
+const dizilis: [string, 'G' | 'D' | 'T'][] = [
+  ['burger-engineer', 'G'],
+  ['tarum-havuz', 'D'],
+  ['estika', 'D'],
+  ['esvia', 'D'],
+  ['white-earth-atelier', 'G'],
+  ['1001-art', 'T'],
+  ['suha-akyildiz', 'T'],
+  ['rotech-danismanlik', 'D'],
+  ['rotech-defense', 'G'],
+  ['bodrum-olive-house', 'D'],
+  ['yurt-disi-egitim-rehberim', 'D'],
+  ['eduregist', 'D'],
+  ['ilk-gunebakan', 'D'],
+];
+const KARO_RENKLERI = ['mavi', 'acik', 'murekkep'];
+let yaziSirasi = 0;
+const karolar = dizilis.map(([kimlik, istenen]) => {
+  const p = projeBul(kimlik);
+  const gorsel = istenen === 'T' ? undefined : projeEkrani(p, istenen === 'G' ? 'masaustu' : 'mobil');
+  const tur = gorsel ? istenen : 'T';
+  return { p, tur, gorsel, isler: isler(p), turler: turler(p), renk: tur === 'T' ? KARO_RENKLERI[yaziSirasi++ % KARO_RENKLERI.length] : '' };
+});
+// Sağlık dışındaki her marka ya dosyada ya karoda durur; biri dışarıda kalırsa derleme durur.
+const gosterilenler = new Set([celik.kimlik, hun.kimlik, ...karolar.map((k) => k.p.kimlik)]);
+const eksikler = digerleri.filter((p) => !gosterilenler.has(p.kimlik)).map((p) => p.kimlik);
+if (eksikler.length) throw new Error(`Referanslar: diğer sektörlerde gösterilmeyen kayıt var: ${eksikler.join(', ')}`);
+
+const suzgecler = [
+  { anahtar: 'hepsi', etiket: 'Hepsi', adet: karolar.length },
+  { anahtar: 'web', etiket: 'Web tasarım', adet: karolar.filter((k) => k.turler.includes('web')).length },
+  { anahtar: 'seo', etiket: 'SEO ve GEO', adet: karolar.filter((k) => k.turler.includes('seo')).length },
+  { anahtar: 'reklam', etiket: 'Reklam yönetimi', adet: karolar.filter((k) => k.turler.includes('reklam')).length },
+];
 ---
 
 <Temel
-  baslik="Sağlık Referanslarımız: Hekimler ve Klinikler | Satışları Artır"
-  aciklama="Sağlıkta birlikte çalıştığımız hekimler, diş hekimleri ve klinikler: yayındaki siteleri ve hekimlerin kendi sözleri."
+  baslik="Referanslar: Hekimler, Klinikler ve Markalar | Satışları Artır"
+  aciklama={`Birlikte çalıştığımız hekimler, diş hekimleri ve klinikler: yayındaki siteleri ve hekimlerin kendi sözleri. Altında diğer sektörlerden ${digerleri.length} marka.`}
   sayfaTuru="projeler"
-  indeksle={false}
   kirintilar={kirintilar}
   cagri={{ etiket: CAGRI, url: '#gorusme' }}
   whatsappMetni={WA_METNI}
 >
   <!-- Üst alan: başlık ve tabela duvarı -->
-  <section class="ust">
+  <section class="ust" id="saglik">
     <div class="sarici">
       <nav class="ust__konum" aria-label="Sayfa konumu">
         <ol class="kirinti">
           <li><a href="/">Ana sayfa</a></li>
-          <li><a href="/calismalarimiz/">Çalışmalarımız</a></li>
-          <li><span aria-current="page">Sağlık referansları</span></li>
+          <li><span aria-current="page">Referanslar</span></li>
         </ol>
       </nav>
 
       <div class="ust__bas">
-        <h1 class="dev ust__baslik">Sağlıkta <Isaret tip="alt">birlikte</Isaret> çalıştıklarımız</h1>
+        <h1 class="dev ust__baslik"><Isaret tip="alt">Referanslarımız</Isaret></h1>
         <p class="giris ust__giris">
-          Hekimler, diş hekimleri, bir klinik psikolog ve bir dermatoloji kliniği: {yaziyla(alanSayisi)} farklı alan,
-          {yaziyla(ilSayisi)} şehir.
+          Önce sağlık: hekimler, diş hekimleri, bir klinik psikolog ve bir dermatoloji kliniği. {buyukHarfle(yaziyla(alanSayisi))}
+          farklı alan, {yaziyla(ilSayisi)} şehir. <a href="#diger-sektorler">Diğer sektörlerden {yaziyla(digerleri.length)} marka</a>
+          sayfanın altında.
         </p>
       </div>
 
-      <ol class="duvar" aria-label="Birlikte çalıştığımız hekimler ve klinikler">
+      <h2 class="gorunmez" id="saglik-baslik">Sağlık: birlikte çalıştığımız hekimler ve klinikler</h2>
+      <ol class="duvar" aria-labelledby="saglik-baslik">
         {
           REFERANSLAR.map((r, i) => {
             const vitrinde = vitrindekiler.has(r.kimlik);
@@ -390,6 +465,133 @@ const ilkeler = [
           ))
         }
       </ul>
+      <p class="ilke__alanlar">
+        <span>Sağlıkta çalıştığımız alanlar</span>
+        {
+          saglikAlanlari.map((a) => (
+            <a href={a.url}>
+              {a.ad}
+              <Ikon ad="arrow-right" boyut={15} />
+            </a>
+          ))
+        }
+      </p>
+    </div>
+  </section>
+
+  <!-- Diğer sektörler: iki ayrıntılı dosya ve yayındaki sitelerin karoları -->
+  <section class="bolum bolum--beyaz diger" id="diger-sektorler" aria-labelledby="diger-baslik">
+    <div class="sarici">
+      <header class="vitrin__bas">
+        <h2 class="baslik-2" id="diger-baslik">Diğer sektörler</h2>
+        <p class="giris">
+          Yapıdan eğitime, yeme içmeden üretime {yaziyla(digerSektorSayisi)} sektörden {yaziyla(digerleri.length)} marka. İkisini
+          ayrıntılı dosyasıyla anlatıyoruz.
+        </p>
+      </header>
+
+      <div class="dosyalar">
+        <article class="dosya dosya--celik">
+          <a class="dosya__ekran" href={celik.dosya} tabindex="-1" aria-hidden="true">
+            <span class="dosya__masaustu">
+              <Gorsel src={projeEkrani(celik, 'masaustu')!} alt="" sizes="(max-width: 61.99rem) 80vw, 38vw" genislikler={[480, 720, 960, 1280]} kalite={72} />
+            </span>
+            <span class="dosya__telefon">
+              <Gorsel src={projeEkrani(celik, 'mobil')!} alt="" sizes="(max-width: 61.99rem) 22vw, 10vw" genislikler={[160, 240, 360, 480]} kalite={72} />
+            </span>
+          </a>
+          <div class="dosya__metin">
+            <h3 class="dosya__ad">{celik.siteAdi}</h3>
+            <p class="dosya__sektor">{celik.sektor}</p>
+            <p class="dosya__karar">{celik.karar}</p>
+            <ul class="cipler" aria-label="Yapılan iş">
+              {isler(celik).map((i) => <li>{i}</li>)}
+            </ul>
+            <a class="dugme dugme--murekkep" href={celik.dosya} data-olay="cta_click" data-yer="referanslar-dosya">
+              Projeyi inceleyin
+              <Ikon ad="arrow-right" boyut={18} />
+            </a>
+          </div>
+        </article>
+
+        <article class="dosya dosya--hun koyu-zemin">
+          <figure class="dosya__soz">
+            <blockquote>
+              <p>“{hunSozu.soz}”</p>
+            </blockquote>
+            <figcaption>
+              <strong>{hunSozu.kisi}</strong>, {hunSozu.kurum}
+            </figcaption>
+          </figure>
+          <div class="dosya__metin">
+            <h3 class="dosya__ad">{hun.marka}</h3>
+            <p class="dosya__sektor">{hun.sektor}</p>
+            <p class="dosya__karar">{hun.karar}</p>
+            <ul class="cipler" aria-label="Yapılan iş">
+              {isler(hun).map((i) => <li>{i}</li>)}
+            </ul>
+            <a class="dugme dugme--beyaz" href={hun.dosya} data-olay="cta_click" data-yer="referanslar-dosya">
+              Projeyi inceleyin
+              <Ikon ad="arrow-right" boyut={18} />
+            </a>
+            <p class="mikro dosya__not">{hun.tasarimNotu}</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="karolar-ust">
+        <h3 class="baslik-3">Yayındaki siteler</h3>
+        <div class="suzgec" role="group" aria-label="Yapılan işe göre süz" data-suzgec>
+          {
+            suzgecler.map((sz, i) => (
+              <button type="button" class="suzgec__dugme" data-anahtar={sz.anahtar} aria-pressed={i === 0 ? 'true' : 'false'}>
+                {sz.etiket}
+                <span class="rakam">{sz.adet}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <ul class="karolar" data-karolar>
+        {
+          karolar.map((k) => {
+            const ad = k.p.siteAdi ?? k.p.marka;
+            const canli = `https://${k.p.alanAdi}/`;
+            return (
+              <li class:list={['kare', `kare--${k.tur.toLowerCase()}`, k.renk && `kare--${k.renk}`]} data-turler={k.turler.join(' ')}>
+                {k.gorsel ? (
+                  <a class="kare__gorsel" href={canli} rel="noopener" aria-label={`${ad}: canlı siteyi açın`}>
+                    <Gorsel
+                      src={k.gorsel}
+                      alt={`${ad} web sitesinin ${k.tur === 'D' ? 'telefondaki' : 'masaüstündeki'} ilk ekranı`}
+                      sizes={k.tur === 'G' ? '(max-width: 47.99rem) 100vw, (max-width: 61.99rem) 64vw, 48vw' : '(max-width: 47.99rem) 50vw, (max-width: 61.99rem) 32vw, 24vw'}
+                      genislikler={k.tur === 'G' ? [640, 960, 1280, 1440] : [320, 480, 640, 780]}
+                      kalite={70}
+                    />
+                  </a>
+                ) : (
+                  <a class="kare__yazi" href={canli} rel="noopener" aria-label={`${ad}: canlı siteyi açın`}>
+                    <span>{k.p.karar}</span>
+                  </a>
+                )}
+                <div class="kare__metin">
+                  <h4 class="kare__ad">{ad}</h4>
+                  <p class="mikro ikincil">{k.p.sektor}</p>
+                  {k.gorsel && <p class="kucuk kare__karar">{k.p.karar}</p>}
+                  <p class="mikro kare__is">{k.isler.join(', ')}</p>
+                  <a class="kare__bag mikro" href={canli} rel="noopener">
+                    {k.p.alanAdi}
+                    <Ikon ad="arrow-up-right" boyut={13} />
+                  </a>
+                </div>
+              </li>
+            );
+          })
+        }
+      </ul>
+      <p class="karolar__bos kucuk ikincil" data-bos hidden>Bu süzgeçte proje yok.</p>
+      <p class="mikro ikincil karolar__tarih">Bu bölümdeki ekran görüntüleri {KAYNAK_KONTROL_TARIHI} tarihinde alındı. Siteler o günden sonra değişmiş olabilir.</p>
     </div>
   </section>
 
@@ -399,8 +601,8 @@ const ilkeler = [
       <div class="kapanis__metin">
         <h2 class="baslik-1">Sıradaki tabela <Isaret tip="alt">sizinki olsun.</Isaret></h2>
         <p class="giris">
-          Uzmanlığınızı ve şehrinizi yazın. Adınız arandığında bugün ne çıktığına ücretsiz bir ön incelemeyle birlikte
-          bakalım. Ön inceleme sizi bir çalışmaya bağlamaz.
+          Çalıştığınız alanı ve şehrinizi yazın. Adınız ya da markanız arandığında bugün ne çıktığına ücretsiz bir ön
+          incelemeyle birlikte bakalım. Ön inceleme sizi bir çalışmaya bağlamaz.
         </p>
         <div class="kapanis__yollar">
           {
@@ -424,12 +626,12 @@ const ilkeler = [
 
       <div class="kapanis__form" id="gorusme">
         <TalepFormu
-          konum="saglik-referanslari"
-          kanal="seo"
+          konum="referanslar"
+          kanal="belirsiz"
           kanalGizli
           cagri={CAGRI}
           kimlik="referanslar"
-          isletmeEtiketi="Muayenehaneniz ya da kliniğiniz"
+          isletmeEtiketi="Muayenehaneniz, kliniğiniz ya da işletmeniz"
           isletmeOrnek="Örn. Kardiyoloji, İzmir"
           mesajEtiketi="Eklemek istediğiniz bir not var mı?"
         >
@@ -442,6 +644,26 @@ const ilkeler = [
     </div>
   </section>
 </Temel>
+
+<script>
+  // Süzgeç: yalnız göster ve gizle, adres üretmez. Betik yoksa bütün karolar görünür.
+  const suzgec = document.querySelector<HTMLElement>('[data-suzgec]');
+  const kareler = [...document.querySelectorAll<HTMLElement>('[data-karolar] > li')];
+  const bos = document.querySelector<HTMLElement>('[data-bos]');
+  suzgec?.addEventListener('click', (e) => {
+    const dugme = (e.target as Element).closest<HTMLButtonElement>('button[data-anahtar]');
+    if (!dugme) return;
+    const anahtar = dugme.dataset.anahtar!;
+    suzgec.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === dugme)));
+    let gorunen = 0;
+    kareler.forEach((k) => {
+      const uygun = anahtar === 'hepsi' || (k.dataset.turler || '').split(' ').includes(anahtar);
+      k.hidden = !uygun;
+      if (uygun) gorunen++;
+    });
+    if (bos) bos.hidden = gorunen > 0;
+  });
+</script>
 
 <style>
   :global(.tek) {
@@ -461,12 +683,23 @@ const ilkeler = [
     margin-block: clamp(1.25rem, 2.4vw, 2rem) clamp(1.4rem, 3vw, 2.5rem);
   }
   .ust__baslik {
-    grid-column: 1 / span 8;
+    grid-column: 1 / span 7;
     font-size: clamp(2.7rem, 0.95rem + 6.4vw, 6rem);
   }
   .ust__giris {
-    grid-column: 9 / -1;
+    grid-column: 8 / -1;
     padding-block-end: 0.5rem;
+  }
+  .ust__giris a {
+    font-weight: 600;
+    color: var(--murekkep);
+    text-decoration-color: var(--cizgi-koyu);
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.24em;
+    transition: text-decoration-color var(--hizli);
+  }
+  .ust__giris a:hover {
+    text-decoration-color: var(--murekkep);
   }
   @media (max-width: 61.99rem) {
     .ust__baslik,
@@ -1183,6 +1416,408 @@ const ilkeler = [
     .ilke__liste {
       grid-template-columns: minmax(0, 1fr);
       gap: 1.35rem;
+    }
+  }
+
+  /* Sağlıkta çalıştığımız iki alanın sektör sayfası */
+  .ilke__alanlar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 1.9rem;
+    padding-block-start: clamp(1rem, 2vw, 1.4rem);
+    border-block-start: 1px solid rgb(255 255 255 / 0.24);
+    color: rgb(255 255 255 / 0.72);
+  }
+  .ilke__alanlar a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    font-family: var(--yazi-baslik);
+    font-weight: 640;
+    font-stretch: 96%;
+    color: var(--beyaz);
+    text-decoration-color: rgb(255 255 255 / 0.45);
+    text-underline-offset: 0.28em;
+    transition: text-decoration-color var(--hizli);
+  }
+  .ilke__alanlar a:hover {
+    text-decoration-color: #ff6b7f;
+  }
+  @media (max-width: 39.99rem) {
+    .ilke__alanlar {
+      display: grid;
+      gap: 0;
+    }
+    .ilke__alanlar span {
+      padding-block-end: 0.35rem;
+    }
+  }
+
+  /* ---- Diğer sektörler --------------------------------------------------------------------------
+     Sağlığın altında, daha küçük ölçekle: iki ayrıntılı dosya yan yana, altında yayındaki sitelerin karoları. */
+  .dosyalar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(0.9rem, 1.8vw, 1.6rem);
+  }
+  /* Her dosya iki satır kaplar (üstte görüntü ya da söz, altta yazı); alt ızgarayla iki dosyanın yazıları aynı hizada başlar. */
+  .dosya {
+    grid-row: span 2;
+    display: grid;
+    grid-template-rows: subgrid;
+    row-gap: clamp(1.4rem, 2.6vw, 2.1rem);
+    min-width: 0;
+    padding: clamp(1.25rem, 2.6vw, 2.4rem);
+    border-radius: var(--kose);
+    overflow: hidden;
+  }
+  @media (min-width: 62rem) {
+    .dosyalar {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .dosya--celik {
+    background: var(--mavi-acik);
+  }
+  .dosya--hun {
+    background: var(--murekkep);
+    color: var(--beyaz);
+  }
+  /* Masaüstü ve telefon görüntüsü birlikte */
+  .dosya__ekran {
+    position: relative;
+    display: block;
+    align-self: center;
+    margin-inline-start: 8%;
+    padding-block-end: 8%;
+  }
+  .dosya__masaustu,
+  .dosya__telefon {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--kose);
+    box-shadow:
+      0 0 0 1px rgb(16 28 57 / 0.12),
+      0 24px 44px -22px rgb(16 28 57 / 0.5);
+    background: var(--beyaz);
+  }
+  .dosya__masaustu :global(img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top center;
+    transition: transform 900ms var(--yumusak);
+  }
+  .dosya__telefon {
+    position: absolute;
+    left: -9%;
+    bottom: 0;
+    width: 24%;
+  }
+  .dosya__telefon :global(img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 9 / 17;
+    object-fit: cover;
+    object-position: top center;
+  }
+  .dosya--celik:hover .dosya__masaustu :global(img) {
+    transform: scale(1.02);
+  }
+  /* Müşteri sözü */
+  .dosya__soz {
+    align-self: center;
+    display: grid;
+    gap: 1.1rem;
+  }
+  .dosya__soz blockquote p {
+    font-family: var(--yazi-baslik);
+    font-size: clamp(1.45rem, 1.1rem + 1.25vw, 2.15rem);
+    font-weight: 620;
+    font-stretch: 88%;
+    line-height: 1.14;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .dosya__soz figcaption {
+    color: rgb(255 255 255 / 0.82);
+  }
+  .dosya__metin {
+    display: grid;
+    gap: 0.7rem;
+    align-content: start;
+    justify-items: start;
+  }
+  .dosya__ad {
+    font-size: clamp(1.7rem, 1.3rem + 1.5vw, 2.5rem);
+    font-weight: 720;
+    font-stretch: 85%;
+    line-height: 1;
+    letter-spacing: -0.026em;
+  }
+  .dosya__sektor {
+    font-family: var(--yazi-baslik);
+    font-size: var(--b-kucuk);
+    font-weight: 620;
+    font-stretch: 96%;
+    color: var(--mavi);
+  }
+  .dosya--hun .dosya__sektor {
+    color: rgb(255 255 255 / 0.72);
+  }
+  .dosya__karar {
+    max-width: 27em;
+    line-height: 1.45;
+    color: var(--murekkep-2);
+  }
+  .dosya--hun .dosya__karar {
+    color: rgb(255 255 255 / 0.88);
+  }
+  .cipler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-block: 0.15rem 0.4rem;
+  }
+  .cipler li {
+    padding: 0.35em 0.7em 0.4em;
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 1px var(--cizgi-koyu);
+    font-family: var(--yazi-baslik);
+    font-size: var(--b-mikro);
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--murekkep);
+    background: rgb(255 255 255 / 0.6);
+  }
+  .dosya--hun .cipler li {
+    color: var(--beyaz);
+    background: transparent;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+  }
+  .dosya__not {
+    max-width: 30em;
+    color: rgb(255 255 255 / 0.62);
+  }
+  /* Beyaz düğme: lacivert zeminde. */
+  .dugme--beyaz {
+    --dz: var(--beyaz);
+    --dz-uzeri: #e8edf8;
+    --dy: var(--murekkep);
+    --dg: var(--kirmizi);
+    --dk: var(--beyaz);
+  }
+  @media (max-width: 39.99rem) {
+    .dosya__metin .dugme {
+      width: 100%;
+    }
+  }
+
+  /* Yayındaki sitelerin karoları */
+  .karolar-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.1rem 2rem;
+    margin-block: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .suzgec {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .suzgec__dugme {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: var(--kose);
+    box-shadow: inset 0 0 0 1.5px var(--cizgi-koyu);
+    font-family: var(--yazi-baslik);
+    font-size: 0.9875rem;
+    font-weight: 600;
+    font-stretch: 96%;
+    color: var(--murekkep);
+    transition:
+      background-color var(--hizli),
+      color var(--hizli),
+      box-shadow var(--hizli);
+  }
+  .suzgec__dugme .rakam {
+    font-size: var(--b-mikro);
+    color: var(--ikincil);
+  }
+  .suzgec__dugme:hover {
+    box-shadow: inset 0 0 0 1.5px var(--murekkep);
+  }
+  .suzgec__dugme[aria-pressed='true'] {
+    background: var(--murekkep);
+    color: var(--beyaz);
+    box-shadow: inset 0 0 0 1.5px var(--murekkep);
+  }
+  .suzgec__dugme[aria-pressed='true'] .rakam {
+    color: rgb(255 255 255 / 0.7);
+  }
+
+  .karolar {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(0.75rem, 1.8vw, 1.75rem);
+    row-gap: 0.9rem;
+    grid-auto-flow: dense;
+  }
+  /* Her karo iki satır kaplar: görüntü ve yazı. Alt ızgara sayesinde aynı sıradaki görüntüler aynı yükseklikte durur. */
+  .kare {
+    grid-column: span 3;
+    grid-row: span 2;
+    display: grid;
+    grid-template-rows: subgrid;
+    min-width: 0;
+  }
+  .kare--g {
+    grid-column: span 6;
+  }
+  .kare__gorsel,
+  .kare__yazi {
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--kose);
+  }
+  .kare__gorsel {
+    box-shadow: 0 0 0 1px var(--cizgi);
+    background: var(--kagit);
+  }
+  .kare__gorsel :global(picture) {
+    display: block;
+    height: 100%;
+  }
+  .kare__gorsel :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    transition: transform 900ms var(--yumusak);
+  }
+  .kare--g .kare__gorsel :global(img) {
+    aspect-ratio: 16 / 10.4;
+  }
+  .kare--d .kare__gorsel :global(img) {
+    aspect-ratio: 3 / 4;
+  }
+  .kare:hover .kare__gorsel :global(img) {
+    transform: scale(1.03);
+  }
+  /* Yazı karosu: görüntü yerine projenin sorusu. */
+  .kare__yazi {
+    display: grid;
+    align-content: end;
+    aspect-ratio: 3 / 4;
+    padding: clamp(1rem, 1.8vw, 1.6rem);
+    text-decoration: none;
+    font-family: var(--yazi-baslik);
+    font-size: clamp(1.15rem, 0.9rem + 0.9vw, 1.6rem);
+    font-weight: 680;
+    font-stretch: 86%;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    transition: transform 320ms var(--yumusak);
+  }
+  .kare--mavi .kare__yazi {
+    background: var(--mavi);
+    color: var(--beyaz);
+  }
+  .kare--murekkep .kare__yazi {
+    background: var(--murekkep);
+    color: var(--beyaz);
+  }
+  .kare--acik .kare__yazi {
+    background: var(--mavi-acik);
+    color: var(--murekkep);
+  }
+  .kare:hover .kare__yazi {
+    transform: translateY(-3px);
+  }
+  .kare__metin {
+    display: grid;
+    gap: 0.3rem;
+    align-content: start;
+    justify-items: start;
+    padding-block-end: clamp(1.75rem, 3.6vw, 3rem);
+  }
+  .kare__ad {
+    font-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.4rem);
+    font-weight: 690;
+    font-stretch: 88%;
+    line-height: 1.1;
+    letter-spacing: -0.018em;
+  }
+  .kare__karar {
+    max-width: 30em;
+    color: var(--murekkep-2);
+  }
+  .kare__is {
+    margin-block-start: 0.2rem;
+    color: var(--ikincil);
+  }
+  .kare__bag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 2.75rem;
+    font-family: var(--yazi-baslik);
+    font-weight: 620;
+    color: var(--murekkep);
+    text-decoration-color: var(--cizgi-koyu);
+  }
+  .kare__bag:hover {
+    text-decoration-color: var(--kirmizi);
+  }
+  .karolar__tarih {
+    margin-block-start: 0.5rem;
+  }
+  .karolar__bos {
+    padding-block: 2rem;
+  }
+  /* Tablette yazı karoları da geniş durur; böylece on üç karo boşluksuz altı satıra dizilir. */
+  @media (max-width: 61.99rem) {
+    .kare {
+      grid-column: span 4;
+    }
+    .kare--g,
+    .kare--t {
+      grid-column: span 8;
+    }
+    .kare--t .kare__yazi {
+      aspect-ratio: 16 / 10.4;
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .kare,
+    .kare--t {
+      grid-column: span 6;
+    }
+    .kare--t .kare__yazi {
+      aspect-ratio: 3 / 4;
+    }
+    .kare--g {
+      grid-column: span 12;
+    }
+    .kare__karar {
+      font-size: var(--b-mikro);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kare__gorsel :global(img),
+    .kare__yazi,
+    .dosya__masaustu :global(img) {
+      transition: none;
     }
   }
 

@@ -23,6 +23,12 @@ export default defineConfig({
     '/rehberler/[slug]': '/blog/[slug]',
     // Sağlık açılış sayfasının ilk adresi (29 Kasım 2026'da birkaç saat yayında kaldı).
     '/lp/saglik': '/doktorlar-icin-seo',
+    // Çalışmalarımız sayfası 8 Aralık 2026'da "Referanslar" adıyla /referanslar/ adresine taşındı; sağlık referansları
+    // sayfası (/saglik-referanslari/, 5 Aralık 2026) aynı sayfada birleşti. Daha önce gönderilen bağlantılar çalışmaya devam eder.
+    '/calismalarimiz': '/referanslar',
+    '/calismalarimiz/celikvillam': '/referanslar/celikvillam',
+    '/calismalarimiz/hun-education': '/referanslar/hun-education',
+    '/saglik-referanslari': '/referanslar',
   },
   devToolbar: { enabled: false },
   // Form gönderimleri yalnız aynı kaynaktan kabul edilir (CSRF koruması).

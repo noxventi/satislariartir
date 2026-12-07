@@ -70,7 +70,7 @@ const vitrin = ['celikvillam', 'tarum-havuz', 'burger-engineer', 'estika', 'bodr
       .map((k) => isAdlari[k] ?? k)
       .map((k, i) => (i === 0 || /^(SEO|CRM|GEO)/.test(k) ? k : k.charAt(0).toLocaleLowerCase('tr') + k.slice(1)))
       .join(', '),
-    url: p.dosya ?? '/calismalarimiz/',
+    url: p.dosya ?? '/referanslar/',
     ekran: ekranlar['../assets/projeler/' + p.alanAdi.split('.')[0] + '-masaustu.jpg'].default,
     logo: logoBul(kimlik),
   };
@@ -457,8 +457,8 @@ const yapisalVeri = [
             {ANA_CAGRI}
             <Ikon ad="arrow-right" boyut={18} />
           </a>
-          <a class="ok-bag" href="/calismalarimiz/">
-            Çalışmalarımızı inceleyin
+          <a class="ok-bag" href="/referanslar/">
+            Referanslarımızı inceleyin
             <Ikon ad="arrow-right" boyut={16} />
           </a>
         </div>
@@ -655,8 +655,8 @@ const yapisalVeri = [
           <h2 class="baslik-2">Çalıştığımız markalar</h2>
           <p class="giris">Yürüttüğümüz projelerden altısının yayındaki ilk ekranı. Her biri gerçek, bugün açabileceğiniz bir site.</p>
         </div>
-        <a class="ok-bag" href="/calismalarimiz/">
-          Bütün çalışmalar
+        <a class="ok-bag" href="/referanslar/">
+          Bütün referanslar
           <Ikon ad="arrow-right" boyut={16} />
         </a>
       </div>

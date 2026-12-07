@@ -72,7 +72,7 @@ export const sayfa: YerelSayfa = {
           'Havlu ve bornoz üreten bir Bursa firması fuarda tanıştığı alıcıya kartvizitindeki site adresini veriyor. Alıcı adresi açınca yalnız Türkçe yazılmış, gramajı ve ölçüyü söylemeyen birkaç ürün fotoğrafıyla karşılaşıyor.',
         care: 'Ürün gruplarını teknik bilgisiyle yazıyor, aynı sayfaların ikinci dil sürümünü kuruyoruz; çeviri sizin çevirmeninizden gelir.',
         cizim: 'zarf',
-        bag: { etiket: 'Yayındaki siteler', url: '/calismalarimiz/' },
+        bag: { etiket: 'Yayındaki siteler', url: '/referanslar/' },
       },
       {
         soru: 'Kışın doluyuz, site yazın ne işe yarar?',

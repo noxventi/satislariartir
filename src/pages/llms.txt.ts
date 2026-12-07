@@ -55,7 +55,7 @@ export const GET: APIRoute = async () => {
     '## Optional',
     '',
     `- [Hakkımızda](${tamUrl('/hakkimizda/')}): çalışma ilkeleri, verilen ve verilmeyen sözler, kısaca bilgi kartı.`,
-    `- [Çalışmalarımız](${tamUrl('/calismalarimiz/')}): birlikte çalışılan markalar ve yayındaki siteler.`,
+    `- [Referanslar](${tamUrl('/referanslar/')}): birlikte çalışılan hekimler, klinikler ve markalar; yayındaki siteler.`,
     `- [Dijital pazarlama sözlüğü](${tamUrl('/sozluk/')}): reklam, ölçüm, SEO, GEO ve web terimlerinin kısa tanımları.`,
     `- [Site haritası](${tamUrl('/sitemap.xml')})`,
     '',

@@ -140,7 +140,7 @@ const sorular = [
     soru: 'Hangi sektörlerden işletmelerle çalışıyorsunuz?',
     cevap:
       'Tek bir sektörle sınırlı değiliz. Çalışmalarımız arasında yapı ve mühendislik, eğitim, yeme içme, üretim ve ihracat, konaklama ve hukuk alanından markalar var. Sektörü tanımak işi hızlandırır ama her işte incelemeye baştan başlarız, çünkü aynı sektördeki iki işletmenin müşterisi bile farklı arar.',
-    bag: { etiket: 'Çalıştığımız markalar', url: '/calismalarimiz/' },
+    bag: { etiket: 'Çalıştığımız markalar', url: '/referanslar/' },
   },
   {
     soru: 'Reklam hesabı ve web sitesi kimin adına olur?',
@@ -207,7 +207,7 @@ const KISACA: { soru: string; cevap: string; bag?: { etiket: string; url: string
     gorselAlt="Kâğıt kasabanın kurulduğu atölye masası: yarısı tamamlanmış kâğıt bir dükkân, makas, cetvel, yapıştırıcı ve masa lambası. Kırmızı kalem çizgisi küçük kâğıt insanları dükkânın kapısına götürüyor."
     mobilOdak="64% 50%"
     cagri={{ etiket: CAGRI, url: '#gorusme' }}
-    ikincil={{ etiket: 'Çalışmalarımızı inceleyin', url: '/calismalarimiz/' }}
+    ikincil={{ etiket: 'Referanslarımızı inceleyin', url: '/referanslar/' }}
   >
     <p>
       Satışları Artır, işletmelere müşteri kazandırmak için çalışan bir dijital pazarlama ajansıdır: Google Ads,
@@ -423,10 +423,10 @@ const KISACA: { soru: string; cevap: string; bag?: { etiket: string; url: string
         <div class="mk__giris">
           <h2 class="baslik-2">Hangi markalarla çalıştık?</h2>
           <p class="giris">
-            Çalışmalarımız sayfasında yapıdan eğitime, yeme içmeden üretime {sektorSayisi} sektörden {PROJELER.length} marka
+            Referanslar sayfasında yapıdan eğitime, yeme içmeden üretime {sektorSayisi} sektörden {PROJELER.length} marka
             var. Görüntüler yayındaki sitelerin kendisi; canlı sitelerini açıp inceleyebilirsiniz.
           </p>
-          <a class="dugme dugme--murekkep" href="/calismalarimiz/" data-olay="cta_click" data-yer="hakkimizda-markalar">
+          <a class="dugme dugme--murekkep" href="/referanslar/" data-olay="cta_click" data-yer="hakkimizda-markalar">
             Çalıştığımız markaları görün
             <Ikon ad="arrow-right" boyut={18} />
           </a>

@@ -47,7 +47,7 @@ export const PROJELER: Proje[] = [
     obrandyKapsami: ['Web sitesi tasarımı', 'SEO ve GEO', 'Dijital reklam yönetimi'],
     reklamYonetimi: 'beyan',
     karar: 'Model araştıran ziyaretçi ile arsası hazır olup teklif isteyen ziyaretçi hangi sayfaya gider?',
-    dosya: '/calismalarimiz/celikvillam/',
+    dosya: '/referanslar/celikvillam/',
     oncelik: true,
   },
   {
@@ -58,7 +58,7 @@ export const PROJELER: Proje[] = [
     obrandyKapsami: ['Dijital reklam yönetimi'],
     reklamYonetimi: 'beyan',
     karar: 'Macaristan’da program arayan aday, reklamdan başvuru adımına nasıl ulaşır?',
-    dosya: '/calismalarimiz/hun-education/',
+    dosya: '/referanslar/hun-education/',
     tasarimNotu: 'Web sitesi ekibimizin tasarımı değildir. Reklam kampanyalarının yönlendirildiği sitedir.',
     oncelik: true,
   },

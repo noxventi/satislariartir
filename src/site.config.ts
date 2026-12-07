@@ -151,7 +151,7 @@ export const KANALLAR = [
 export type KanalDegeri = (typeof KANALLAR)[number]['deger'];
 
 export const ANA_MENU = [
-  { etiket: 'Çalışmalarımız', url: '/calismalarimiz/' },
+  { etiket: 'Referanslar', url: '/referanslar/' },
   { etiket: 'Blog', url: '/blog/' },
   { etiket: 'Hakkımızda', url: '/hakkimizda/' },
 ] as const;
