@@ -9,10 +9,11 @@
  *
  * Sıra marka sahibinin verdiği sıradır (5 Aralık 2026), değiştirilmez: Mehmet Camcı, Ayşe Gül Aydın, Necdet Çatalbaş,
  * Sefa Gültürk, Tuncay Kocaman, Emre Apaydın, Belda Yurtseven Tüner, Abdül Hamid Güler, Oya Ertüzün Erkmen, Ebrar Sabak;
- * en altta Pınar Este-Clinic.
+ * en altta Pınar Este-Clinic. 17 Aralık 2026'da gelen on iki yeni ad, marka sahibinin yazdığı sırayla Ebrar Sabak ile Pınar
+ * Este-Clinic arasında durur.
  *
- * Düzen: bir tıp merkezinin girişindeki hekim tabelaları. Üstte bütün adlar tabela olarak durur (on bir tabela ve
- * "sıradaki" boş tabela: 2, 3 ve 4 sütunda eksiksiz dolan on iki göz). Altında sitesi yayında olanların gerçek ekran
+ * Düzen: bir tıp merkezinin girişindeki hekim tabelaları. Üstte bütün adlar tabela olarak durur (yirmi üç tabela ve
+ * "sıradaki" boş tabela: 2, 3 ve 4 sütunda eksiksiz dolan yirmi dört göz). Altında sitesi yayında olanların gerçek ekran
  * görüntüleri gelir; her kayıt aynı düzende ve aynı büyüklükte gösterilir. Sitesi olmayanlar yalnız tabelayla gösterilir;
  * onlar için site görüntüsü üretilmez. Vitrin tabela sırasını izler; tek fark marka sahibinin 5 Aralık 2026 isteğidir:
  * Mehmet Camcı ve Tuncay Kocaman'ın siteleri Sefa Gültürk'ten önce gelir (VITRINDE_ONE_ALINANLAR).
@@ -21,7 +22,8 @@
  * - Her kayıtta yalnız doğrulanmış bilgi vardır: unvan, ad, alan, il. Bilinmeyen alan boş bırakılır (tabela o satırı çizmez).
  * - "is" (birlikte yürütülen iş) yalnız marka sahibinin söylediği ya da sitede kayıtlı olan kapsamdır. Bilinmiyorsa yazılmaz;
  *   ekran görüntüsü olan bir sitenin tasarımı ekibe atfedilmez. Tasarım yalnız sitenin kendi altbilgisinde ekibin imzası
- *   varsa yazılır (5 Aralık 2026: drmehmetcamci.com, dttuncaykocaman.com, draysegulaydin.com).
+ *   varsa yazılır (5 Aralık 2026: drmehmetcamci.com, dttuncaykocaman.com, draysegulaydin.com). 17 Aralık 2026'da eklenen
+ *   "web sitesi, SEO ve yapay zekâ görünürlüğü" kapsamı marka sahibinin sözüdür.
  * - Sözler: Ayşe Gül Aydın ve Emre Apaydın'ın sözleri hekimlerin onayladığı cümlelerdir (marka sahibinin beyanı; sağlık açılış
  *   sayfasındaki hâlleriyle). Belda Yurtseven Tüner'in sözü MUSTERI_YORUMLARI kaydından kelimesi kelimesine gelir.
  *   Başka kimse için söz yazılmaz.
@@ -47,7 +49,7 @@ import { TELEFON_BAGLANTISI, TELEFON_YAZISI, whatsappMesaji } from '../../lib/il
 const CAGRI = 'Ücretsiz ön inceleme isteyin';
 const WA_METNI = 'Merhaba, referanslar sayfanızdan yazıyorum. Ücretsiz ön inceleme istiyorum.';
 const waAdresi = whatsappMesaji(WA_METNI);
-const EKRAN_TARIHI = '5 Aralık 2026';
+const EKRAN_TARIHI = '17 Aralık 2026';
 const kirintilar = [{ ad: 'Referanslar', url: '/referanslar/' }];
 
 interface Referans {
@@ -70,6 +72,9 @@ interface Referans {
   is?: string;
   soz?: string;
 }
+
+/** Marka sahibinin 17 Aralık 2026'da birden çok ad için yazdığı kapsam: "web sitesi, seo, yapay zeka görünürlüğü". */
+const TAM_KAPSAM = 'Web sitesi, SEO ve yapay zekâ görünürlüğü';
 
 const kayitliSoz = (kimlik: string) => {
   const y = MUSTERI_YORUMLARI.find((x) => x.kimlik === kimlik);
@@ -150,8 +155,25 @@ const REFERANSLAR: Referans[] = [
     is: 'SEO ve yapay zekâ görünürlüğü',
     soz: kayitliSoz('belda-yurtseven-tuner'),
   },
-  { kimlik: 'abdul-hamid-guler', unvan: 'Op. Dr.', ad: 'Abdül Hamid Güler', alan: 'Kadın hastalıkları ve doğum', yer: 'Tokat', iller: ['Tokat'] },
-  { kimlik: 'oya-ertuzun-erkmen', unvan: 'Dt.', ad: 'Oya Ertüzün Erkmen', alan: 'Diş hekimliği', yer: 'Ankara', iller: ['Ankara'] },
+  {
+    kimlik: 'abdul-hamid-guler',
+    unvan: 'Op. Dr.',
+    ad: 'Abdül Hamid Güler',
+    alan: 'Kadın hastalıkları ve doğum',
+    yer: 'Tokat',
+    iller: ['Tokat'],
+    alanAdi: 'drabdulhamidguler.com',
+  },
+  {
+    kimlik: 'oya-ertuzun-erkmen',
+    unvan: 'Dt.',
+    ad: 'Oya Ertüzün Erkmen',
+    alan: 'Diş hekimliği',
+    yer: 'Ankara',
+    iller: ['Ankara'],
+    alanAdi: 'dtoyaertuzun.com',
+    is: TAM_KAPSAM,
+  },
   {
     kimlik: 'ebrar-sabak',
     unvan: 'Klinik Psikolog',
@@ -160,6 +182,125 @@ const REFERANSLAR: Referans[] = [
     yer: 'İstanbul',
     iller: ['İstanbul'],
     alanAdi: 'ebrarsabak.com',
+  },
+  // 17 Aralık 2026 eklemeleri: ad, unvan, alan ve şehir hekimlerin kendi sitelerindeki yazımla.
+  {
+    kimlik: 'betul-okkan',
+    unvan: 'Dr.',
+    ad: 'Betül Ökkan',
+    alan: 'Medikal estetik',
+    yer: 'Ankara',
+    iller: ['Ankara'],
+    alanAdi: 'drbetulokkan.com',
+    is: TAM_KAPSAM,
+  },
+  {
+    kimlik: 'icerenkoy-veteriner',
+    unvan: 'Klinik',
+    ad: 'İçerenköy Veteriner Polikliniği',
+    klinik: true,
+    alan: 'Veteriner hekimlik',
+    yer: 'İstanbul',
+    iller: ['İstanbul'],
+    alanAdi: 'icerenkoyveteriner.com.tr',
+    is: TAM_KAPSAM,
+  },
+  {
+    kimlik: 'esma-erdi',
+    unvan: 'Uzm. Dyt.',
+    ad: 'Esma Erdi',
+    alan: 'Beslenme ve diyetetik',
+    yer: 'İstanbul',
+    iller: ['İstanbul'],
+    alanAdi: 'esmaerdi.com',
+    is: TAM_KAPSAM,
+  },
+  {
+    kimlik: 'yeliz-akan',
+    unvan: 'Dr.',
+    ad: 'Yeliz Akan',
+    alan: 'Medikal estetik',
+    yer: 'Adana',
+    iller: ['Adana'],
+    alanAdi: 'dryelizakan.com',
+    is: TAM_KAPSAM,
+  },
+  {
+    kimlik: 'melahat-atasever',
+    unvan: 'Prof. Dr.',
+    ad: 'Melahat Atasever',
+    alan: 'Kadın hastalıkları ve doğum',
+    yer: 'Ankara',
+    iller: ['Ankara'],
+    alanAdi: 'melahatatasever.com',
+    is: TAM_KAPSAM,
+  },
+  // 17 Aralık 2026: banuakcal.com bağlantı zaman aşımı verdi, ekran görüntüsü alınamadı. Görüntü eklenince vitrine kendiliğinden girer.
+  {
+    kimlik: 'banu-akcal',
+    unvan: 'Op. Dr.',
+    ad: 'Banu Akçal',
+    alan: 'Kadın hastalıkları ve doğum',
+    yer: 'Ankara',
+    iller: ['Ankara'],
+    alanAdi: 'banuakcal.com',
+    is: TAM_KAPSAM,
+  },
+  {
+    kimlik: 'ibrahim-sozer',
+    unvan: 'Dt.',
+    ad: 'İbrahim Sözer',
+    alan: 'Diş hekimliği',
+    yer: 'Dalaman, Muğla',
+    iller: ['Muğla'],
+    alanAdi: 'ibrahimsozer.com',
+    is: TAM_KAPSAM,
+  },
+  // Marka sahibi şimdilik yalnız adının yazılmasını istedi; site adresi bu yüzden kayıtta yok.
+  {
+    kimlik: 'gozde-karakaya',
+    unvan: 'Dt.',
+    ad: 'Ayşe Gözde Karakaya Gün',
+    alan: 'Diş hekimliği',
+    yer: 'İstanbul',
+    iller: ['İstanbul'],
+  },
+  {
+    kimlik: 'ergun-kurun',
+    unvan: 'Op. Dr.',
+    ad: 'Ergün Kürün',
+    alan: 'Kulak burun boğaz',
+    yer: 'Adana',
+    iller: ['Adana'],
+    alanAdi: 'ergunkurun.com',
+    is: TAM_KAPSAM,
+  },
+  {
+    kimlik: 'sermin-durmaz-can',
+    unvan: 'Dr.',
+    ad: 'Sermin Durmaz Can',
+    alan: 'Medikal estetik',
+    yer: 'İstanbul',
+    iller: ['İstanbul'],
+    alanAdi: 'drsermindurmazcan.net',
+    is: TAM_KAPSAM,
+  },
+  // Marka sahibi bu iki kayıtta da şimdilik yalnız ad istedi.
+  {
+    kimlik: 'tarabya-tip-merkezi',
+    unvan: 'Sağlık kuruluşu',
+    ad: 'Tarabya Tıp Merkezi',
+    klinik: true,
+    yer: 'Sarıyer, İstanbul',
+    iller: ['İstanbul'],
+  },
+  {
+    kimlik: 'ercan-kose',
+    unvan: 'Op. Dr.',
+    ad: 'Ercan Köse',
+    alan: 'Kadın hastalıkları ve doğum',
+    yer: 'İstanbul',
+    iller: ['İstanbul'],
   },
   {
     kimlik: 'pinar-este-clinic',
@@ -185,6 +326,8 @@ const portre = (kimlik: string) => portreler[`../../assets/lp-saglik/hekimler/${
 const SAYI_ADLARI = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz', 'on', 'on bir', 'on iki', 'on üç', 'on dört', 'on beş'];
 const yaziyla = (n: number) => SAYI_ADLARI[n] ?? String(n);
 const buyukHarfle = (m: string) => m.charAt(0).toLocaleUpperCase('tr') + m.slice(1);
+// Boş tabelayla birlikte göz sayısı 2, 3 ve 4 sütunda eksiksiz dolmalı; dolmuyorsa derleme durur.
+if ((REFERANSLAR.length + 1) % 12) throw new Error(`Referanslar: ${REFERANSLAR.length} tabela ve boş göz 2, 3 ve 4 sütunu doldurmuyor.`);
 const alanSayisi = new Set(REFERANSLAR.flatMap((r) => (r.alan ? [r.alan] : []))).size;
 const ilSayisi = new Set(REFERANSLAR.flatMap((r) => r.iller ?? [])).size;
 
@@ -305,7 +448,7 @@ const suzgecler = [
       <div class="ust__bas">
         <h1 class="dev ust__baslik"><Isaret tip="alt">Referanslarımız</Isaret></h1>
         <p class="giris ust__giris">
-          Önce sağlık: hekimler, diş hekimleri, bir klinik psikolog ve bir dermatoloji kliniği. {buyukHarfle(yaziyla(alanSayisi))}
+          Önce sağlık: hekimler, diş hekimleri, klinik psikolog, diyetisyen ve klinikler. {buyukHarfle(yaziyla(alanSayisi))}
           farklı alan, {yaziyla(ilSayisi)} şehir. <a href="#diger-sektorler">Diğer sektörlerden {yaziyla(digerleri.length)} marka</a>
           sayfanın altında.
         </p>
@@ -369,7 +512,7 @@ const suzgecler = [
       <header class="vitrin__bas">
         <h2 class="baslik-2" id="siteler-baslik">Siteleri yayında, kendiniz bakın</h2>
         <p class="giris">
-          Aşağıdaki görüntüler bu hekimlerin bugün yayında olan siteleridir. Adrese dokunun, canlı site açılsın.
+          Aşağıdaki görüntüler bu hekim ve kliniklerin bugün yayında olan siteleridir. Adrese dokunun, canlı site açılsın.
         </p>
       </header>
 
@@ -718,7 +861,7 @@ const suzgecler = [
   }
 
   /* ---- Tabela duvarı ----------------------------------------------------------------------------
-     On iki göz: 2, 3 ve 4 sütunda eksiksiz dolar. Tabelalar dama düzeninde lacivert ve beyazdır; dört köşesinde yarıklı
+     Yirmi dört göz: 2, 3 ve 4 sütunda eksiksiz dolar. Tabelalar dama düzeninde lacivert ve beyazdır; dört köşesinde yarıklı
      vida başı durur (her köşede yarık başka açıda). Renkler değişkenlerle gelir: --tz zemin, --ty yazı, --tv vida,
      --tc ince çizgi, --to ok. */
   .duvar {
@@ -729,12 +872,12 @@ const suzgecler = [
     --delik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Ccircle cx='7' cy='7' r='5' fill='none' stroke='black' stroke-width='2.4'/%3E%3C/svg%3E");
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: 1fr;
     gap: 0.625rem;
   }
   @media (min-width: 40rem) {
     .duvar {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: 1fr;
       gap: 0.875rem;
     }
   }
@@ -825,7 +968,7 @@ const suzgecler = [
     display: grid;
     grid-template-rows: auto auto 1fr;
     align-content: start;
-    min-height: 7.25rem;
+    min-height: 8.25rem;
     padding: 1rem 0.9rem 0.9rem;
     border-radius: inherit;
     color: inherit;
@@ -975,7 +1118,7 @@ const suzgecler = [
   @media (prefers-reduced-motion: no-preference) {
     :global(.js) .tabela {
       animation: tabela-as 640ms var(--yumusak) both;
-      animation-delay: calc(160ms + var(--i) * 50ms);
+      animation-delay: calc(160ms + var(--i) * 28ms);
     }
     :global(.js) .tabela:nth-child(even) {
       --egim: 1.9deg;
@@ -1014,7 +1157,7 @@ const suzgecler = [
   .vitrin__liste {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    row-gap: clamp(4.5rem, 7.5vw, 6.5rem);
+    row-gap: clamp(3.5rem, 5.6vw, 5rem);
   }
   .vitrin__not {
     max-width: 52rem;
@@ -1676,6 +1819,7 @@ const suzgecler = [
     grid-column: span 3;
     grid-row: span 2;
     display: grid;
+    grid-template-columns: minmax(0, 1fr); /* uzun alan adı dar telefonda karoyu genişletmesin */
     grid-template-rows: subgrid;
     min-width: 0;
   }
@@ -1746,6 +1890,7 @@ const suzgecler = [
   }
   .kare__metin {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.3rem;
     align-content: start;
     justify-items: start;
@@ -1768,6 +1913,8 @@ const suzgecler = [
   }
   .kare__bag {
     display: inline-flex;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     align-items: center;
     gap: 0.25rem;
     min-height: 2.75rem;
