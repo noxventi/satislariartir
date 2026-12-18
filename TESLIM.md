@@ -451,7 +451,7 @@ Ortam değişkenleri `.env.example` dosyasında açıklanmıştır. Sunucu Node 
 | SEO danışmanlığı | `/hizmetler/seo-danismanligi/` | Açık | |
 | GEO ve AEO | `/hizmetler/yapay-zeka-gorunurlugu/` | Açık | H1 arama verisiyle değişti (bölüm 5) |
 | Web tasarım | `/hizmetler/web-tasarim/` | Açık | H1 arama verisiyle değişti (bölüm 5) |
-| Referanslar | `/referanslar/` | Açık | 8 Aralık 2026: Çalışmalarımız (`/calismalarimiz/`) ve sağlık referansları (`/saglik-referanslari/`) burada birleşti; eski adresler 301 ile yönlenir. Üstte sağlık (17 Aralık 2026'dan beri yirmi üç tabela, on dokuz site), altta diğer sektörlerden 15 marka |
+| Referanslar | `/referanslar/` | Açık | 8 Aralık 2026: Çalışmalarımız (`/calismalarimiz/`) ve sağlık referansları (`/saglik-referanslari/`) burada birleşti; eski adresler 301 ile yönlenir. Üstte sağlık (18 Aralık 2026'dan beri yirmi tabela, on sekiz site), altta diğer sektörlerden 15 marka |
 | ÇelikVillam, Hun Education | `/referanslar/…/` | Açık | Ölçülmüş sonuç yok, "proje kapsamı" olarak sunuldu |
 | Rehberler dizini | `/rehberler/` | Açık | |
 | Blog yazıları (43) | `/blog/…/` | **Açık (index)** | 15 Kasım 2026'da yayına alındı; site haritasında |
@@ -580,7 +580,7 @@ Son denetim: 25 sayfa, sorun yok. 360, 390, 768, 1024 ve 1440 px'te yatay taşma
   uygulamalar bölümü; hekimin portresi kadraj dışında bırakıldı, dosyalar `src/assets/projeler/kayseridermatolog-ayrinti.jpg`
   ve `kayseridermatolog-uygulamalar.jpg`). 8 Aralık 2026: Referanslar sayfasının sağlık bölümü yayındaki hekim ve klinik sitelerinin ilk
   ekranını gösterir (`src/assets/referanslar/`, hekim portreleri kadrajda); yukarıdaki iki kesit artık kullanılmıyor.
-  Sayfa aramaya açık olduğu için bu sitelerin ve tabelalardaki bütün adların izni de bu maddeye dahildir (17 Aralık 2026: 19 site, 23 ad).
+  Sayfa aramaya açık olduğu için bu sitelerin ve tabelalardaki bütün adların izni de bu maddeye dahildir (18 Aralık 2026: 18 site, 20 ad).
 - **Müşteri yorumları için onay:** ana sayfadaki dokuz yorum (Lütfi Bey, Ejder Bey, Cemile Hanım, Bahri Bey, Kemal Bey,
   Enver Bey, Emek Hanım, Belda Hanım, Emre Bey). Onay vermeyenin kaydı `MUSTERI_YORUMLARI` listesinden silinir.
 - **İç sayfalardaki yeni taahhüt cümleleri:** sayfalar yeniden yazılırken çalışma biçimine dair cümleler eklendi

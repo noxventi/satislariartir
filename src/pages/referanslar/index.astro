@@ -9,11 +9,13 @@
  *
  * Sıra marka sahibinin verdiği sıradır (5 Aralık 2026), değiştirilmez: Mehmet Camcı, Ayşe Gül Aydın, Necdet Çatalbaş,
  * Sefa Gültürk, Tuncay Kocaman, Emre Apaydın, Belda Yurtseven Tüner, Abdül Hamid Güler, Oya Ertüzün Erkmen, Ebrar Sabak;
- * en altta Pınar Este-Clinic. 17 Aralık 2026'da gelen on iki yeni ad, marka sahibinin yazdığı sırayla Ebrar Sabak ile Pınar
- * Este-Clinic arasında durur.
+ * en altta Pınar Este-Clinic. 17 Aralık 2026'da gelen yeni adlar, marka sahibinin yazdığı sırayla Ebrar Sabak ile Pınar
+ * Este-Clinic arasında durur. 18 Aralık 2026: marka sahibinin isteğiyle Melahat Atasever, Tarabya Tıp Merkezi ve Ercan
+ * Köse sayfadan çıkarıldı.
  *
- * Düzen: bir tıp merkezinin girişindeki hekim tabelaları. Üstte bütün adlar tabela olarak durur (yirmi üç tabela ve
- * "sıradaki" boş tabela: 2, 3 ve 4 sütunda eksiksiz dolan yirmi dört göz). Altında sitesi yayında olanların gerçek ekran
+ * Düzen: bir tıp merkezinin girişindeki hekim tabelaları. Üstte bütün adlar tabela olarak durur. Sondaki "sıradaki" boş
+ * tabela son sırada kalan gözleri kaplar; duvar böylece 2, 3 ve 4 sütunda her ad sayısında eksiksiz dolar, ad eklenince
+ * ya da çıkınca yeniden ayar istemez. Altında sitesi yayında olanların gerçek ekran
  * görüntüleri gelir; her kayıt aynı düzende ve aynı büyüklükte gösterilir. Sitesi olmayanlar yalnız tabelayla gösterilir;
  * onlar için site görüntüsü üretilmez. Vitrin tabela sırasını izler; tek fark marka sahibinin 5 Aralık 2026 isteğidir:
  * Mehmet Camcı ve Tuncay Kocaman'ın siteleri Sefa Gültürk'ten önce gelir (VITRINDE_ONE_ALINANLAR).
@@ -225,16 +227,6 @@ const REFERANSLAR: Referans[] = [
     alanAdi: 'dryelizakan.com',
     is: TAM_KAPSAM,
   },
-  {
-    kimlik: 'melahat-atasever',
-    unvan: 'Prof. Dr.',
-    ad: 'Melahat Atasever',
-    alan: 'Kadın hastalıkları ve doğum',
-    yer: 'Ankara',
-    iller: ['Ankara'],
-    alanAdi: 'melahatatasever.com',
-    is: TAM_KAPSAM,
-  },
   // 17 Aralık 2026: banuakcal.com bağlantı zaman aşımı verdi, ekran görüntüsü alınamadı. Görüntü eklenince vitrine kendiliğinden girer.
   {
     kimlik: 'banu-akcal',
@@ -285,23 +277,6 @@ const REFERANSLAR: Referans[] = [
     alanAdi: 'drsermindurmazcan.net',
     is: TAM_KAPSAM,
   },
-  // Marka sahibi bu iki kayıtta da şimdilik yalnız ad istedi.
-  {
-    kimlik: 'tarabya-tip-merkezi',
-    unvan: 'Sağlık kuruluşu',
-    ad: 'Tarabya Tıp Merkezi',
-    klinik: true,
-    yer: 'Sarıyer, İstanbul',
-    iller: ['İstanbul'],
-  },
-  {
-    kimlik: 'ercan-kose',
-    unvan: 'Op. Dr.',
-    ad: 'Ercan Köse',
-    alan: 'Kadın hastalıkları ve doğum',
-    yer: 'İstanbul',
-    iller: ['İstanbul'],
-  },
   {
     kimlik: 'pinar-este-clinic',
     unvan: 'Klinik',
@@ -326,8 +301,12 @@ const portre = (kimlik: string) => portreler[`../../assets/lp-saglik/hekimler/${
 const SAYI_ADLARI = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz', 'on', 'on bir', 'on iki', 'on üç', 'on dört', 'on beş'];
 const yaziyla = (n: number) => SAYI_ADLARI[n] ?? String(n);
 const buyukHarfle = (m: string) => m.charAt(0).toLocaleUpperCase('tr') + m.slice(1);
-// Boş tabelayla birlikte göz sayısı 2, 3 ve 4 sütunda eksiksiz dolmalı; dolmuyorsa derleme durur.
-if ((REFERANSLAR.length + 1) % 12) throw new Error(`Referanslar: ${REFERANSLAR.length} tabela ve boş göz 2, 3 ve 4 sütunu doldurmuyor.`);
+// Boş tabela son sırada kalan gözleri kaplar, duvar her ad sayısında eksiksiz dolar. Son sıra adlarla tam doluyorsa
+// boş tabela kendi sırasına iner ve bütün genişliği kaplayan bir bant olur (duvar--bantN).
+const DUVAR_SUTUNLARI = [2, 3, 4];
+const bosGoz = (sutun: number) => sutun - (REFERANSLAR.length % sutun);
+const duvarStili = DUVAR_SUTUNLARI.map((s) => `--bos${s}:${bosGoz(s)};--sira${s}:${Math.ceil(REFERANSLAR.length / s)}`).join(';');
+const duvarBantlari = DUVAR_SUTUNLARI.filter((s) => bosGoz(s) === s).map((s) => `duvar--bant${s}`);
 const alanSayisi = new Set(REFERANSLAR.flatMap((r) => (r.alan ? [r.alan] : []))).size;
 const ilSayisi = new Set(REFERANSLAR.flatMap((r) => r.iller ?? [])).size;
 
@@ -455,7 +434,7 @@ const suzgecler = [
       </div>
 
       <h2 class="gorunmez" id="saglik-baslik">Sağlık: birlikte çalıştığımız hekimler ve klinikler</h2>
-      <ol class="duvar" aria-labelledby="saglik-baslik">
+      <ol class:list={['duvar', ...duvarBantlari]} style={duvarStili} aria-labelledby="saglik-baslik">
         {
           REFERANSLAR.map((r, i) => {
             const vitrinde = vitrindekiler.has(r.kimlik);
@@ -861,7 +840,8 @@ const suzgecler = [
   }
 
   /* ---- Tabela duvarı ----------------------------------------------------------------------------
-     Yirmi dört göz: 2, 3 ve 4 sütunda eksiksiz dolar. Tabelalar dama düzeninde lacivert ve beyazdır; dört köşesinde yarıklı
+     Duvar 2, 3 ve 4 sütunda eksiksiz dolar: boş tabela son sırada kalan gözleri kaplar (--bos2, --bos3, --bos4), ad sıraları
+     eşit boydadır (--sira3, --sira4). Tabelalar dama düzeninde lacivert ve beyazdır; dört köşesinde yarıklı
      vida başı durur (her köşede yarık başka açıda). Renkler değişkenlerle gelir: --tz zemin, --ty yazı, --tv vida,
      --tc ince çizgi, --to ok. */
   .duvar {
@@ -874,17 +854,27 @@ const suzgecler = [
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.625rem;
   }
+  .duvar .tabela--bos {
+    grid-column: span var(--bos2);
+  }
   @media (min-width: 40rem) {
     .duvar {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      grid-auto-rows: 1fr;
+      grid-template-rows: repeat(var(--sira3), 1fr);
       gap: 0.875rem;
+    }
+    .duvar .tabela--bos {
+      grid-column: span var(--bos3);
     }
   }
   @media (min-width: 64rem) {
     .duvar {
       grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(var(--sira4), 1fr);
       gap: 1rem;
+    }
+    .duvar .tabela--bos {
+      grid-column: span var(--bos4);
     }
   }
   .tabela {
@@ -1066,6 +1056,46 @@ const suzgecler = [
   .tabela--bos .tabela__alan :global(svg) {
     flex: none;
   }
+  /* Bant: boş tabela bütün sırayı kapladığında alçalır. Geniş ekranda ad solda, çağrı sağda durur. */
+  @media (max-width: 39.99rem) {
+    .duvar--bant2 .tabela--bos .tabela__ic {
+      min-height: 0;
+    }
+  }
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .duvar--bant3 .tabela--bos .tabela__ic {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto auto;
+      column-gap: 2rem;
+      min-height: 0;
+    }
+    .duvar--bant3 .tabela--bos .tabela__alt {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      font-size: 1rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .duvar--bant4 .tabela--bos .tabela__ic {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto auto;
+      column-gap: 2rem;
+      min-height: 0;
+    }
+    .duvar--bant4 .tabela--bos .tabela__alt {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      font-size: 1.0625rem;
+    }
+  }
   @media (min-width: 40rem) {
     .tabela {
       --vk: 0.55rem;
@@ -1125,6 +1155,10 @@ const suzgecler = [
     }
     :global(.js) .tabela:nth-child(3n) {
       --egim: -1.2deg;
+    }
+    /* Bant geniştir; aynı açı uçlarını çok oynatır. */
+    :global(.js) .duvar[class*='duvar--bant'] .tabela--bos {
+      --egim: -0.35deg;
     }
   }
   @keyframes tabela-as {
